@@ -10,7 +10,7 @@
 | `rules/*.md` | 6 份按需专项规则（8 条工程原则反例、前端安全编码、长会话卫生、富兰克林决策法、学习工作流、UI 设计规范） |
 | `skills/` | 8 个纯净通用 Skills（`agent-team-translator`、`build-with-agent-team`、`create-team-skill`、`daily`、`learn-orchestrate`、`memory-doctor`、`remember`、`ui-design`） |
 | `knowledge/` | 脱敏公开方法论库（`software-engineering-principles.md`、`harness-engineering-kb`、`hermes-agent-kb`、`ui-design-kb`） |
-| `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装 SOP、纯净工作 Vault 骨架、`verify-setup.ps1` 只读验收脚本、`VERIFICATION_RUBRIC.md` 终审打分标准 |
+| `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装 SOP、纯净工作 Vault 骨架、`obsidian-appearance/` 纯外观样式包、`verify-setup.ps1` 只读验收脚本、`VERIFICATION_RUBRIC.md` 终审打分标准 |
 
 ## 新电脑一键交给 AI 的启用口令
 
