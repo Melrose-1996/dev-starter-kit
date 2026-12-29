@@ -1,0 +1,11 @@
+{
+  "types": {
+    "date": "date",
+    "source": "text",
+    "category": "text",
+    "tags": "tags",
+    "up": "multitext",
+    "related": "multitext",
+    "aliases": "aliases"
+  }
+}

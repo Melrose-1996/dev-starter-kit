@@ -1,0 +1,102 @@
+/* Clean Paper Light — Notion / Linear inspired soft warm-white styling */
+/* Self-contained: works nicely with AnuPpuccin (light/moonstone) without Style Settings */
+
+body.theme-light {
+  /* Soft paper surfaces — low glare for long office reading */
+  --background-primary: #FBFBF9;
+  --background-primary-alt: #F6F5F0;
+  --background-secondary: #F4F3EF;
+  --background-secondary-alt: #ECEAE4;
+  --background-modifier-border: #E6E4DC;
+  --background-modifier-hover: rgba(44, 44, 42, 0.05);
+
+  /* Neutral charcoal typography (no harsh pure black, no neon colors) */
+  --text-normal: #2C2C2A;
+  --text-muted: #6E6D68;
+  --text-faint: #9B9A94;
+  --text-accent: #3B6E8C;
+  --text-accent-hover: #2B556E;
+  --interactive-accent: #3B6E8C;
+  --interactive-accent-hover: #2B556E;
+
+  /* Quiet headings */
+  --h1-color: #1F1F1D;
+  --h2-color: #242422;
+  --h3-color: #2C2C2A;
+  --h4-color: #3A3A37;
+  --h5-color: #4A4A46;
+  --h6-color: #5C5C57;
+  --h1-size: 1.55em;
+  --h2-size: 1.3em;
+  --h3-size: 1.12em;
+  --h1-weight: 700;
+  --h2-weight: 650;
+  --h3-weight: 600;
+
+  /* Natural bold/italic & clean inline code */
+  --bold-color: #1F1F1D;
+  --bold-weight: 650;
+  --italic-color: #4E4D48;
+  --code-background: #EFEDE7;
+  --code-normal: #374759;
+  --inline-code-color: #EFEDE7;
+  --link-color: #3B6E8C;
+  --link-color-hover: #2B556E;
+  --link-decoration: none;
+
+  /* Comfortable reading rhythm */
+  --file-line-width: 780px;
+  --line-height-normal: 1.75;
+}
+
+/* Inline code subtle pill */
+body.theme-light .cm-s-obsidian span.cm-inline-code,
+body.theme-light :not(pre) > code {
+  background-color: #EFEDE7;
+  color: #374759;
+  border-radius: 4px;
+  padding: 0.12em 0.38em;
+  font-size: 0.9em;
+}
+
+/* Code block card */
+body.theme-light pre {
+  background-color: #F4F3EF !important;
+  border: 1px solid #E6E4DC;
+  border-radius: 8px;
+}
+
+/* Clean Properties card at top of notes */
+body.theme-light .metadata-container {
+  background-color: #F6F5F0;
+  border: 1px solid #E6E4DC;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+}
+
+/* Subtle callouts & images */
+body.theme-light .callout {
+  border-radius: 8px;
+  border-width: 1px;
+  border-color: #E6E4DC;
+}
+
+body.theme-light img {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid #E6E4DC;
+}
+
+/* Table polish */
+body.theme-light table {
+  border-collapse: collapse;
+}
+body.theme-light th {
+  background-color: #F2F0EA;
+  font-weight: 600;
+}
+body.theme-light td,
+body.theme-light th {
+  border-color: #E6E4DC;
+}

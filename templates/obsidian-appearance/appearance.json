@@ -1,22 +1,18 @@
 {
-  "cssTheme": "Obsidian gruvbox",
+  "cssTheme": "AnuPpuccin",
   "enabledCssSnippets": [
-    "General Tweaks",
+    "clean-paper-light",
     "custom-callouts",
-    "Colored Sidebar Items",
-    "checkbox",
-    "Notebook Backgrounds",
-    "extended-colorschemes",
-    "Daily Note Themes"
+    "checkbox"
   ],
   "showViewHeader": true,
   "showRibbon": false,
-  "theme": "obsidian",
-  "accentColor": "",
-  "interfaceFontFamily": "JetBrains Maple Mono",
-  "textFontFamily": "JetBrains Maple Mono",
-  "monospaceFontFamily": "JetBrains Maple Mono",
+  "theme": "moonstone",
+  "accentColor": "#3B6E8C",
+  "interfaceFontFamily": "JetBrains Maple Mono, PingFang SC, Microsoft YaHei UI, sans-serif",
+  "textFontFamily": "PingFang SC, Microsoft YaHei UI, Segoe UI, sans-serif",
+  "monospaceFontFamily": "JetBrains Maple Mono, Cascadia Mono, Consolas, monospace",
   "translucency": false,
   "baseFontSizeAction": false,
-  "baseFontSize": 20
+  "baseFontSize": 16
 }
