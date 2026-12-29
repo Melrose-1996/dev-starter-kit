@@ -10,16 +10,16 @@
 | `rules/*.md` | 6 份按需专项规则（8 条工程原则反例、前端安全编码、长会话卫生、富兰克林决策法、学习工作流、UI 设计规范） |
 | `skills/` | 8 个纯净通用 Skills（`agent-team-translator`、`build-with-agent-team`、`create-team-skill`、`daily`、`learn-orchestrate`、`memory-doctor`、`remember`、`ui-design`） |
 | `knowledge/` | 脱敏公开方法论库（`software-engineering-principles.md`、`harness-engineering-kb`、`hermes-agent-kb`、`ui-design-kb`） |
-| `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装验收 SOP、纯净工作 Vault 骨架 |
+| `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装 SOP、纯净工作 Vault 骨架、`verify-setup.ps1` 只读验收脚本、`VERIFICATION_RUBRIC.md` 终审打分标准 |
 
 ## 新电脑一键交给 AI 的启用口令
 
 ```text
-请先读取当前仓库的 README.md、rules/GLOBAL_RULES.md 和 templates/ 下的两份 SOP，按以下顺序帮我初始化并逐项实测生效：
+请先读取当前仓库的 README.md、rules/GLOBAL_RULES.md 和 templates/ 下的 SOP，按以下顺序帮我初始化：
 1. 先按 `templates/windows-dev-setup-prompt.md` 做阶段 0 只读体检，汇报后再装环境；
-2. 将 `rules/GLOBAL_RULES.md` 安装到本机 AI 工具全局规则（先备份旧文件），并按需链接本仓 `rules/` 与 `skills/`；
-3. 按 `templates/obsidian-and-mempalace-setup.md` 安装 Obsidian、复制 `work-vault-skeleton/`、部署全新空 MemPalace 3.3.1，跑完 5 项端到端生效实测；
-4. 完成后给我 4 项规则校验回答（规则文件路径、`git clean -fd` 与 `Co-Authored-By` 红线、5 行 TS `jsonParseSafely` 示例、4 类工程红线表）以及各组件实测版本表。
+2. 将 `rules/GLOBAL_RULES.md` 安装到本机 AI 工具全局规则（先备份旧文件），并按需复制/挂载本仓 `rules/` 与 `skills/` 到工具实际加载目录；
+3. 按 `templates/obsidian-and-mempalace-setup.md` 安装 Obsidian、复制 `work-vault-skeleton/`、部署全新空 MemPalace 3.3.1；
+4. 完成后严格按 `templates/VERIFICATION_RUBRIC.md` 运行 `templates/verify-setup.ps1` 并贴出全部原始输出 + MemPalace 5 步重启闭环原始 JSON（不要自己打 PASS，也不要在当前对话自答 Q1–Q5，盲测题由我另开空白会话执行）。
 ```
 
 ## 安全边界
