@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dark Minimal 暗色极简 - Style Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0a; color: #e5e5e5; padding: 24px; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: #888; margin-bottom: 24px; }
+    .count { display: inline-block; background: #8b5cf622; color: #8b5cf6; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Dark Minimal 暗色极简 <span class="count">13 styles</span></h1>
+  <p class="subtitle">深色底 + 单一强调色 + 极简留白 + 产品截图为王</p>
+  <div class="grid">
+    
+    <div style="border:1px solid #23252a;border-radius:8px;overflow:hidden;background:#010102;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#0f1011;padding:16px 20px;border-bottom:3px solid #5e6ad2">
+        <h3 style="margin:0 0 4px;color:#f7f8f8;font-size:18px;font-weight:600">Linear</h3>
+        <p style="margin:0;color:#d0d6e0;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">A near-black product-focused marketing canvas built around #010102 (the deepest dark surface of a...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#5e6ad2;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#f7f8f8;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#0f1011;border-radius:3px;border:1px solid #23252a" title="surface"></div>
+          <div style="width:28px;height:14px;background:#010102;border-radius:3px;border:1px solid #23252a" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#27a644;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#010102">
+        <!-- Form Card -->
+        <div style="background:#0f1011;border:1px solid #23252a;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#f7f8f8;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#d0d6e0;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#d0d6e0;margin-bottom:3px">项目名称</div><div style="background:#151516;border:1px solid #23252a;border-radius:4px;padding:5px 8px;font-size:13px;color:#f7f8f8">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#d0d6e0;margin-bottom:3px">环境</div><div style="background:#151516;border:1px solid #23252a;border-radius:4px;padding:5px 8px;font-size:13px;color:#f7f8f8">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#5e6ad2;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#5e6ad2;border:1px solid #23252a;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #23252a;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#0f1011;border-bottom:1px solid #23252a;padding:7px 10px;font-size:11px;color:#d0d6e0;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #23252a;font-size:13px;color:#f7f8f8">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#27a644">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#f7f8f8">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #ebebeb;border-radius:8px;overflow:hidden;background:#ffffff;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#ffffff;padding:16px 20px;border-bottom:3px solid #171717">
+        <h3 style="margin:0 0 4px;color:#171717;font-size:18px;font-weight:600">Vercel</h3>
+        <p style="margin:0;color:#4d4d4d;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An inspired interpretation of Vercel's design language — a developer-platform brand whose surface...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#171717;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#171717;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#f2f2f2;border-radius:3px;border:1px solid #ebebeb" title="surface"></div>
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px;border:1px solid #ebebeb" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#0070f3;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ee0000;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#ffffff">
+        <!-- Form Card -->
+        <div style="background:#f2f2f2;border:1px solid #ebebeb;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#171717;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#4d4d4d;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#4d4d4d;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #ebebeb;border-radius:4px;padding:5px 8px;font-size:13px;color:#171717">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#4d4d4d;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #ebebeb;border-radius:4px;padding:5px 8px;font-size:13px;color:#171717">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#171717;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#171717;border:1px solid #ebebeb;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #ebebeb;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#f2f2f2;border-bottom:1px solid #ebebeb;padding:7px 10px;font-size:11px;color:#4d4d4d;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #ebebeb;font-size:13px;color:#171717">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#0070f3">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#171717">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ee0000">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #e6e5e0;border-radius:8px;overflow:hidden;background:#f7f7f4;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#f7f7f4;padding:16px 20px;border-bottom:3px solid #f54e00">
+        <h3 style="margin:0 0 4px;color:#26251e;font-size:18px;font-weight:600">Cursor</h3>
+        <p style="margin:0;color:#5a5852;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An AI-first code editor whose marketing site reads like a quietly-confident developer-tools brand...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#f54e00;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#26251e;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#eaeae7;border-radius:3px;border:1px solid #e6e5e0" title="surface"></div>
+          <div style="width:28px;height:14px;background:#f7f7f4;border-radius:3px;border:1px solid #e6e5e0" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#1f8a65;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#cf2d56;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#f7f7f4">
+        <!-- Form Card -->
+        <div style="background:#eaeae7;border:1px solid #e6e5e0;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#26251e;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#5a5852;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#5a5852;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #e6e5e0;border-radius:4px;padding:5px 8px;font-size:13px;color:#26251e">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#5a5852;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #e6e5e0;border-radius:4px;padding:5px 8px;font-size:13px;color:#26251e">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#f54e00;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#f54e00;border:1px solid #e6e5e0;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #e6e5e0;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#eaeae7;border-bottom:1px solid #e6e5e0;padding:7px 10px;font-size:11px;color:#5a5852;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #e6e5e0;font-size:13px;color:#26251e">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#1f8a65">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#26251e">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#cf2d56">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #3f3a36;border-radius:8px;overflow:hidden;background:#2b2622;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#2b2622;padding:16px 20px;border-bottom:3px solid #f7f5f0">
+        <h3 style="margin:0 0 4px;color:#f7f5f0;font-size:18px;font-weight:600">Warp</h3>
+        <p style="margin:0;color:#c9c0ad;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An inspired interpretation of Warp's design language — an agentic terminal-and-development-enviro...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#f7f5f0;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#f7f5f0;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#282420;border-radius:3px;border:1px solid #3f3a36" title="surface"></div>
+          <div style="width:28px;height:14px;background:#2b2622;border-radius:3px;border:1px solid #3f3a36" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#2b2622">
+        <!-- Form Card -->
+        <div style="background:#282420;border:1px solid #3f3a36;border-radius:4px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#f7f5f0;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#c9c0ad;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#c9c0ad;margin-bottom:3px">项目名称</div><div style="background:#3b3733;border:1px solid #3f3a36;border-radius:2px;padding:5px 8px;font-size:13px;color:#f7f5f0">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#c9c0ad;margin-bottom:3px">环境</div><div style="background:#3b3733;border:1px solid #3f3a36;border-radius:2px;padding:5px 8px;font-size:13px;color:#f7f5f0">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#f7f5f0;color:#fff;border:none;border-radius:4px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#f7f5f0;border:1px solid #3f3a36;border-radius:4px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #3f3a36;border-radius:4px;overflow:hidden">
+          <div style="display:flex;background:#282420;border-bottom:1px solid #3f3a36;padding:7px 10px;font-size:11px;color:#c9c0ad;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #3f3a36;font-size:13px;color:#f7f5f0">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#f7f5f0">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;background:#fdfcfc;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#fdfcfc;padding:16px 20px;border-bottom:3px solid #201d1d">
+        <h3 style="margin:0 0 4px;color:#201d1d;font-size:18px;font-weight:600">OpenCode AI</h3>
+        <p style="margin:0;color:#424245;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">A terminal-native marketing system rendered entirely in Berkeley Mono — every word on the page, f...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#201d1d;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#201d1d;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#f0efef;border-radius:3px;border:1px solid #e0e0e0" title="surface"></div>
+          <div style="width:28px;height:14px;background:#fdfcfc;border-radius:3px;border:1px solid #e0e0e0" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#30d158;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#fdfcfc">
+        <!-- Form Card -->
+        <div style="background:#f0efef;border:1px solid #e0e0e0;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#201d1d;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#424245;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#424245;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:5px 8px;font-size:13px;color:#201d1d">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#424245;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:5px 8px;font-size:13px;color:#201d1d">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#201d1d;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#201d1d;border:1px solid #e0e0e0;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #e0e0e0;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#f0efef;border-bottom:1px solid #e0e0e0;padding:7px 10px;font-size:11px;color:#424245;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #e0e0e0;font-size:13px;color:#201d1d">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#30d158">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#201d1d">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #3d3a39;border-radius:8px;overflow:hidden;background:#101010;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#101010;padding:16px 20px;border-bottom:3px solid #00d992">
+        <h3 style="margin:0 0 4px;color:#f2f2f2;font-size:18px;font-weight:600">Voltagent</h3>
+        <p style="margin:0;color:#bdbdbd;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An inspired interpretation of Voltagent's design language — a developer-focused AI agent engineer...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#00d992;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#f2f2f2;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#0f0f0f;border-radius:3px;border:1px solid #3d3a39" title="surface"></div>
+          <div style="width:28px;height:14px;background:#101010;border-radius:3px;border:1px solid #3d3a39" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#101010">
+        <!-- Form Card -->
+        <div style="background:#0f0f0f;border:1px solid #3d3a39;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#f2f2f2;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#bdbdbd;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#bdbdbd;margin-bottom:3px">项目名称</div><div style="background:#232323;border:1px solid #3d3a39;border-radius:4px;padding:5px 8px;font-size:13px;color:#f2f2f2">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#bdbdbd;margin-bottom:3px">环境</div><div style="background:#232323;border:1px solid #3d3a39;border-radius:4px;padding:5px 8px;font-size:13px;color:#f2f2f2">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#00d992;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#00d992;border:1px solid #3d3a39;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #3d3a39;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#0f0f0f;border-bottom:1px solid #3d3a39;padding:7px 10px;font-size:11px;color:#bdbdbd;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #3d3a39;font-size:13px;color:#f2f2f2">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#f2f2f2">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #212327;border-radius:8px;overflow:hidden;background:#0a0a0a;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#0a0a0a;padding:16px 20px;border-bottom:3px solid #ffffff">
+        <h3 style="margin:0 0 4px;color:#ffffff;font-size:18px;font-weight:600">xAI</h3>
+        <p style="margin:0;color:#dadbdf;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An inspired interpretation of xAI's design language — Elon Musk's frontier-AI company whose web s...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#090909;border-radius:3px;border:1px solid #212327" title="surface"></div>
+          <div style="width:28px;height:14px;background:#0a0a0a;border-radius:3px;border:1px solid #212327" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#0a0a0a">
+        <!-- Form Card -->
+        <div style="background:#090909;border:1px solid #212327;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#ffffff;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#dadbdf;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#dadbdf;margin-bottom:3px">项目名称</div><div style="background:#1d1d1d;border:1px solid #212327;border-radius:4px;padding:5px 8px;font-size:13px;color:#ffffff">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#dadbdf;margin-bottom:3px">环境</div><div style="background:#1d1d1d;border:1px solid #212327;border-radius:4px;padding:5px 8px;font-size:13px;color:#ffffff">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#ffffff;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#ffffff;border:1px solid #212327;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #212327;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#090909;border-bottom:1px solid #212327;padding:7px 10px;font-size:11px;color:#dadbdf;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #212327;font-size:13px;color:#ffffff">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#ffffff">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #e5e5e5;border-radius:8px;overflow:hidden;background:#ffffff;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#ffffff;padding:16px 20px;border-bottom:3px solid #000000">
+        <h3 style="margin:0 0 4px;color:#000000;font-size:18px;font-weight:600">Ollama</h3>
+        <p style="margin:0;color:#737373;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An almost defiantly minimal documentation-first system that treats the home page like a Markdown ...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#000000;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#000000;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#f2f2f2;border-radius:3px;border:1px solid #e5e5e5" title="surface"></div>
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px;border:1px solid #e5e5e5" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#ffffff">
+        <!-- Form Card -->
+        <div style="background:#f2f2f2;border:1px solid #e5e5e5;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#000000;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#737373;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#737373;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #e5e5e5;border-radius:4px;padding:5px 8px;font-size:13px;color:#000000">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#737373;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #e5e5e5;border-radius:4px;padding:5px 8px;font-size:13px;color:#000000">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#000000;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#000000;border:1px solid #e5e5e5;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #e5e5e5;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#f2f2f2;border-bottom:1px solid #e5e5e5;padding:7px 10px;font-size:11px;color:#737373;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #e5e5e5;font-size:13px;color:#000000">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#000000">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;background:#666;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#666;padding:16px 20px;border-bottom:3px solid #150f23">
+        <h3 style="margin:0 0 4px;color:#1f1633;font-size:18px;font-weight:600">Sentry</h3>
+        <p style="margin:0;color:#6f6f6f;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An inspired interpretation of Sentri's design language — a developer-tools brand built on a deep ...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#150f23;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#1f1633;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#333333;border-radius:3px;border:1px solid #e0e0e0" title="surface"></div>
+          <div style="width:28px;height:14px;background:#666;border-radius:3px;border:1px solid #e0e0e0" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#666">
+        <!-- Form Card -->
+        <div style="background:#333333;border:1px solid #e0e0e0;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#1f1633;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#6f6f6f;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#6f6f6f;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:5px 8px;font-size:13px;color:#1f1633">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#6f6f6f;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:5px 8px;font-size:13px;color:#1f1633">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#150f23;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#150f23;border:1px solid #e0e0e0;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #e0e0e0;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#333333;border-bottom:1px solid #e0e0e0;padding:7px 10px;font-size:11px;color:#6f6f6f;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #e0e0e0;font-size:13px;color:#1f1633">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#1f1633">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #262626;border-radius:8px;overflow:hidden;background:#090909;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#141414;padding:16px 20px;border-bottom:3px solid #ffffff">
+        <h3 style="margin:0 0 4px;color:#ffffff;font-size:18px;font-weight:600">Framer</h3>
+        <p style="margin:0;color:#999999;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">A confident dark-canvas builder marketing site that treats the page like a working artboard — pur...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#141414;border-radius:3px;border:1px solid #262626" title="surface"></div>
+          <div style="width:28px;height:14px;background:#090909;border-radius:3px;border:1px solid #262626" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#090909">
+        <!-- Form Card -->
+        <div style="background:#141414;border:1px solid #262626;border-radius:10px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#ffffff;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#999999;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#999999;margin-bottom:3px">项目名称</div><div style="background:#1c1c1c;border:1px solid #262626;border-radius:6px;padding:5px 8px;font-size:13px;color:#ffffff">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#999999;margin-bottom:3px">环境</div><div style="background:#1c1c1c;border:1px solid #262626;border-radius:6px;padding:5px 8px;font-size:13px;color:#ffffff">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#ffffff;color:#fff;border:none;border-radius:10px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#ffffff;border:1px solid #262626;border-radius:10px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #262626;border-radius:10px;overflow:hidden">
+          <div style="display:flex;background:#141414;border-bottom:1px solid #262626;padding:7px 10px;font-size:11px;color:#999999;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #262626;font-size:13px;color:#ffffff">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#ffffff">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #e8e4dd;border-radius:8px;overflow:hidden;background:#ffffff;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#ffffff;padding:16px 20px;border-bottom:3px solid #1b1938">
+        <h3 style="margin:0 0 4px;color:#292827;font-size:18px;font-weight:600">Superhuman</h3>
+        <p style="margin:0;color:#6f6f6f;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">An inspired interpretation of Superhumon's design language — a fast-email productivity brand spli...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#1b1938;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#292827;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#f2f2f2;border-radius:3px;border:1px solid #e8e4dd" title="surface"></div>
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px;border:1px solid #e8e4dd" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#ffffff">
+        <!-- Form Card -->
+        <div style="background:#f2f2f2;border:1px solid #e8e4dd;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#292827;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#6f6f6f;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#6f6f6f;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #e8e4dd;border-radius:4px;padding:5px 8px;font-size:13px;color:#292827">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#6f6f6f;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #e8e4dd;border-radius:4px;padding:5px 8px;font-size:13px;color:#292827">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#1b1938;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#1b1938;border:1px solid #e8e4dd;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #e8e4dd;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#f2f2f2;border-bottom:1px solid #e8e4dd;padding:7px 10px;font-size:11px;color:#6f6f6f;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #e8e4dd;font-size:13px;color:#292827">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#292827">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #333;border-radius:8px;overflow:hidden;background:#000000;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#000000;padding:16px 20px;border-bottom:3px solid #fcfdff">
+        <h3 style="margin:0 0 4px;color:#fcfdff;font-size:18px;font-weight:600">Resend</h3>
+        <p style="margin:0;color:#888888;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">Resend's marketing surfaces sit on a near-pure black canvas with off-white
+text and a single sign...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#fcfdff;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#fcfdff;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#000000;border-radius:3px;border:1px solid #333" title="surface"></div>
+          <div style="width:28px;height:14px;background:#000000;border-radius:3px;border:1px solid #333" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#000000">
+        <!-- Form Card -->
+        <div style="background:#000000;border:1px solid #333;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#fcfdff;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#888888;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#888888;margin-bottom:3px">项目名称</div><div style="background:#141414;border:1px solid #333;border-radius:4px;padding:5px 8px;font-size:13px;color:#fcfdff">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#888888;margin-bottom:3px">环境</div><div style="background:#141414;border:1px solid #333;border-radius:4px;padding:5px 8px;font-size:13px;color:#fcfdff">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#fcfdff;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#fcfdff;border:1px solid #333;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #333;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#000000;border-bottom:1px solid #333;padding:7px 10px;font-size:11px;color:#888888;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #333;font-size:13px;color:#fcfdff">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#fcfdff">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#ffffff;transition:box-shadow 0.2s" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+      <div style="background:#f7f8fa;padding:16px 20px;border-bottom:3px solid #0a0a0a">
+        <h3 style="margin:0 0 4px;color:#0a0a0a;font-size:18px;font-weight:600">Minimax</h3>
+        <p style="margin:0;color:#6f6f6f;font-size:12px;line-height:1.4;max-height:32px;overflow:hidden">MiniMax presents itself as a premium AI infrastructure brand through a striking duality — bold bl...</p>
+        <div style="display:flex;gap:4px;margin-top:10px">
+          <div style="width:28px;height:14px;background:#0a0a0a;border-radius:3px" title="primary"></div>
+          <div style="width:28px;height:14px;background:#0a0a0a;border-radius:3px" title="ink"></div>
+          <div style="width:28px;height:14px;background:#f7f8fa;border-radius:3px;border:1px solid #e5e7eb" title="surface"></div>
+          <div style="width:28px;height:14px;background:#ffffff;border-radius:3px;border:1px solid #e5e7eb" title="canvas"></div>
+          <div style="width:28px;height:14px;background:#22c55e;border-radius:3px" title="success"></div>
+          <div style="width:28px;height:14px;background:#ef4444;border-radius:3px" title="error"></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#ffffff">
+        <!-- Form Card -->
+        <div style="background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:600;color:#0a0a0a;margin-bottom:6px">项目配置</div>
+          <div style="font-size:12px;color:#6f6f6f;margin-bottom:10px">管理您的项目设置和部署配置</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <div style="flex:1"><div style="font-size:11px;color:#6f6f6f;margin-bottom:3px">项目名称</div><div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:5px 8px;font-size:13px;color:#0a0a0a">api-gateway</div></div>
+            <div style="flex:1"><div style="font-size:11px;color:#6f6f6f;margin-bottom:3px">环境</div><div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:5px 8px;font-size:13px;color:#0a0a0a">Production</div></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button style="background:#0a0a0a;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">保存</button>
+            <button style="background:transparent;color:#0a0a0a;border:1px solid #e5e7eb;border-radius:8px;padding:5px 14px;font-size:13px;cursor:pointer">取消</button>
+          </div>
+        </div>
+        <!-- Table -->
+        <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+          <div style="display:flex;background:#f7f8fa;border-bottom:1px solid #e5e7eb;padding:7px 10px;font-size:11px;color:#6f6f6f;font-weight:600">
+            <span style="flex:2">服务名称</span><span style="flex:1">状态</span><span style="flex:1">延迟</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#0a0a0a">
+            <span style="flex:2">auth-service</span><span style="flex:1;color:#22c55e">● 运行中</span><span style="flex:1">12ms</span>
+          </div>
+          <div style="display:flex;padding:7px 10px;font-size:13px;color:#0a0a0a">
+            <span style="flex:2">payment-gateway</span><span style="flex:1;color:#ef4444">● 异常</span><span style="flex:1">2.3s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

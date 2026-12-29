@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Renault Style Demo — Cinematic Brand</title>
+  <style>
+    /* === Renault Design Tokens (from DESIGN.md) === */
+    :root {
+      --primary: #ffed00;
+      --primary-deep: #e6d200;
+      --on-primary: #000000;
+      --ink: #000000;
+      --body: #222222;
+      --charcoal: #333333;
+      --mute: #666666;
+      --ash: #8a8a8a;
+      --stone: #c4c4c4;
+      --on-dark: #ffffff;
+      --on-dark-mute: rgba(255,255,255,0.72);
+      --canvas: #ffffff;
+      --surface-soft: #f7f7f7;
+      --surface-card: #ffffff;
+      --surface-dark: #000000;
+      --surface-deep: #111111;
+      --hairline: #f2f2f2;
+      --hairline-strong: #000000;
+      --divider-dark: rgba(255,255,255,0.16);
+      --badge-new: #ffed00;
+      --link: #0000ee;
+      --error: #be6464;
+      --warning: #f0ad4e;
+      --success: #8dc572;
+      --info: #337ab7;
+
+      /* Rounded */
+      --r-none: 0px;
+      --r-xs: 2px;
+      --r-sm: 3px;
+      --r-md: 4px;
+      --r-pill: 46px;
+      --r-full: 9999px;
+
+      /* Spacing */
+      --s-xxs: 4px;
+      --s-xs: 8px;
+      --s-sm: 12px;
+      --s-md: 16px;
+      --s-lg: 20px;
+      --s-xl: 24px;
+      --s-xxl: 32px;
+      --s-xxxl: 40px;
+      --s-section: 80px;
+
+      /* Typography — NouvelR substitutes: Inter Tight, Manrope */
+      --font: 'Inter Tight', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* === Reset === */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* === Navigation === */
+    .nav {
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--s-xl);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0;
+      margin-right: var(--s-xxl);
+      display: flex;
+      align-items: center;
+      gap: var(--s-xs);
+    }
+    .nav-logo .diamond {
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    }
+    .nav-links {
+      display: flex;
+      gap: var(--s-lg);
+      flex: 1;
+    }
+    .nav-links a {
+      font-size: 14.4px;
+      font-weight: 700;
+      letter-spacing: 0.144px;
+      line-height: 1;
+      color: var(--ink);
+      padding: var(--s-xs) 0;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .nav-links a:hover { border-bottom-color: var(--ink); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: var(--s-md);
+    }
+    .nav-pill {
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.13px;
+      line-height: 1.2;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-pill);
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-pill:hover {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      border-color: var(--surface-dark);
+    }
+
+    /* === Hero Banner (dark band) === */
+    .hero {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      padding: var(--s-section) var(--s-xl);
+      display: flex;
+      align-items: center;
+      min-height: 560px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1a0030 0%, #2d0050 25%, #4a0066 50%, #7b2d8e 75%, #ffed00 100%);
+      opacity: 0.3;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero-overline {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--s-md);
+    }
+    .hero-title {
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: 0;
+      max-width: 700px;
+      margin-bottom: var(--s-lg);
+    }
+    .hero-subtitle {
+      font-size: 19.2px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--on-dark-mute);
+      max-width: 520px;
+      margin-bottom: var(--s-xxl);
+    }
+    .hero-actions {
+      display: flex;
+      gap: var(--s-md);
+      flex-wrap: wrap;
+    }
+
+    /* === Buttons === */
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font);
+      font-size: 14.4px;
+      font-weight: 700;
+      letter-spacing: 0.144px;
+      line-height: 1;
+      border: none;
+      border-radius: var(--r-xs);
+      padding: 14px 24px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-deep); }
+    .btn-primary:active { background: var(--primary-deep); }
+
+    .btn-secondary-dark {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      font-family: var(--font);
+      font-size: 14.4px;
+      font-weight: 700;
+      letter-spacing: 0.144px;
+      line-height: 1;
+      border: none;
+      border-radius: var(--r-xs);
+      padding: 14px 24px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary-dark:hover { background: var(--surface-deep); }
+
+    .btn-outline-dark {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14.4px;
+      font-weight: 700;
+      letter-spacing: 0.144px;
+      line-height: 1;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-xs);
+      padding: 13px 23px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-outline-dark:hover { background: var(--surface-soft); }
+
+    .btn-outline-light {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      font-family: var(--font);
+      font-size: 14.4px;
+      font-weight: 700;
+      letter-spacing: 0.144px;
+      line-height: 1;
+      border: 1px solid var(--on-dark);
+      border-radius: var(--r-xs);
+      padding: 13px 23px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-outline-light:hover { background: var(--surface-deep); }
+
+    /* === Sub-nav pills === */
+    .sub-nav {
+      display: flex;
+      gap: var(--s-xs);
+      padding: var(--s-md) var(--s-xl);
+      border-bottom: 1px solid var(--hairline);
+      overflow-x: auto;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* === Section (white band) === */
+    .section-white {
+      background: var(--canvas);
+      color: var(--ink);
+      padding: var(--s-section) var(--s-xl);
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .section-dark {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      padding: var(--s-section) var(--s-xl);
+    }
+    .section-dark-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .section-yellow {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--s-section) var(--s-xl);
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: var(--s-md);
+    }
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: 0;
+      margin-bottom: var(--s-xxl);
+    }
+    .section-title-dark {
+      color: var(--on-dark);
+    }
+
+    /* === Vehicle Cards (square, photography-first) === */
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--s-md);
+    }
+    .vehicle-card {
+      background: var(--canvas);
+      border-radius: var(--r-none);
+      overflow: hidden;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .vehicle-card:hover { background: var(--surface-soft); }
+    .vehicle-card-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: var(--stone);
+    }
+    .vehicle-card-body {
+      padding: var(--s-md) var(--s-md) var(--s-lg);
+    }
+    .vehicle-card-name {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 0.95;
+      margin-bottom: var(--s-xxs);
+    }
+    .vehicle-card-sub {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--mute);
+      line-height: 1.57;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .vehicle-card-arrow {
+      font-size: 18px;
+      color: var(--ink);
+    }
+    .badge-new {
+      position: absolute;
+      top: var(--s-md);
+      left: var(--s-md);
+      background: var(--badge-new);
+      color: var(--on-primary);
+      font-size: 14.4px;
+      font-weight: 700;
+      letter-spacing: 0.144px;
+      border-radius: var(--r-full);
+      padding: 6px 14px;
+    }
+
+    /* === Promo Tiles (square-cornered, 2-up grid) === */
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s-md);
+    }
+    @media (max-width: 768px) { .promo-grid { grid-template-columns: 1fr; } }
+
+    .promo-tile-light {
+      background: var(--canvas);
+      color: var(--ink);
+      border-radius: var(--r-none);
+      padding: var(--s-xxl);
+    }
+    .promo-tile-dark {
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      border-radius: var(--r-none);
+      padding: var(--s-xxl);
+    }
+    .promo-tile-yellow {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--r-none);
+      padding: var(--s-xxl);
+    }
+    .promo-tile-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 0.95;
+      margin-bottom: var(--s-md);
+    }
+    .promo-tile-desc {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      opacity: 0.8;
+      margin-bottom: var(--s-lg);
+    }
+
+    /* === Configurator Panel === */
+    .configurator {
+      display: grid;
+      grid-template-columns: 60% 40%;
+      gap: 0;
+      min-height: 500px;
+    }
+    @media (max-width: 1024px) { .configurator { grid-template-columns: 1fr; } }
+
+    .configurator-visual {
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      color: var(--stone);
+      position: relative;
+    }
+    .configurator-visual-label {
+      position: absolute;
+      bottom: var(--s-lg);
+      left: var(--s-lg);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    .configurator-options {
+      background: var(--canvas);
+      border-left: 1px solid var(--hairline);
+    }
+    .configurator-row {
+      padding: var(--s-xl) var(--s-lg);
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .configurator-row:hover { background: var(--surface-soft); }
+    .configurator-row-label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--mute);
+      line-height: 1.4;
+      margin-bottom: var(--s-xxs);
+    }
+    .configurator-row-value {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .configurator-row-arrow {
+      color: var(--ash);
+      font-size: 14px;
+    }
+
+    .configurator-swatch {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--r-full);
+      border: 1px solid var(--hairline);
+      display: inline-block;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .configurator-swatch:hover,
+    .configurator-swatch.active {
+      border-color: var(--hairline-strong);
+      border-width: 2px;
+    }
+
+    .configurator-price {
+      padding: var(--s-lg);
+      border-top: 1px solid var(--hairline-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .configurator-price-label {
+      font-size: 14px;
+      color: var(--mute);
+    }
+    .configurator-price-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 0.95;
+    }
+
+    /* === Form (minimal, bottom-border only) === */
+    .form-section {
+      background: var(--surface-soft);
+      padding: var(--s-section) var(--s-xl);
+    }
+    .form-section-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .form-row {
+      margin-bottom: var(--s-lg);
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--mute);
+      line-height: 1.4;
+      margin-bottom: var(--s-xxs);
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.4;
+      border: none;
+      border-bottom: 1px solid var(--hairline-strong);
+      border-radius: var(--r-none);
+      padding: var(--s-sm) var(--s-md);
+      height: 48px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus {
+      border-bottom-color: var(--ink);
+      border-bottom-width: 2px;
+    }
+    .form-input::placeholder {
+      color: var(--ash);
+    }
+    .form-input-error {
+      border-bottom-color: var(--error);
+    }
+    .form-error {
+      font-size: 12px;
+      color: var(--error);
+      margin-top: var(--s-xxs);
+    }
+
+    /* === Footer (dark band) === */
+    .footer {
+      background: var(--surface-dark);
+      color: var(--on-dark-mute);
+      padding: 64px var(--s-xl);
+      border-radius: var(--r-none);
+    }
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-xxl);
+      margin-bottom: var(--s-xxl);
+    }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-col-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--on-dark);
+      margin-bottom: var(--s-md);
+    }
+    .footer-col a {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--on-dark-mute);
+      padding: var(--s-xxs) 0;
+      transition: color 0.15s;
+    }
+    .footer-col a:hover { color: var(--on-dark); }
+    .footer-bottom {
+      border-top: 1px solid var(--divider-dark);
+      padding-top: var(--s-lg);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* === Interaction States Demo === */
+    .states-section {
+      padding: var(--s-section) var(--s-xl);
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .states-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: var(--s-lg);
+    }
+    .state-card {
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-none);
+      padding: var(--s-lg);
+      text-align: center;
+    }
+    .state-card-label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--mute);
+      margin-bottom: var(--s-md);
+    }
+
+    /* === Responsive === */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 40px; }
+      .section-title { font-size: 24px; }
+      .nav-links { display: none; }
+      .promo-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 425px) {
+      .hero-title { font-size: 32px; }
+      .hero { padding: var(--s-xxxl) var(--s-lg); min-height: 400px; }
+      .section-white, .section-dark, .section-yellow { padding: var(--s-xxxl) var(--s-lg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="diamond"></div>
+      <span>RENAULT</span>
+    </div>
+    <div class="nav-links">
+      <a href="#">车型</a>
+      <a href="#">服务</a>
+      <a href="#">品牌生活</a>
+      <a href="#">我的雷诺</a>
+    </div>
+    <div class="nav-right">
+      <button class="nav-pill">预约试驾</button>
+      <button class="nav-pill">登录</button>
+    </div>
+  </nav>
+
+  <!-- Sub-nav pills -->
+  <div class="sub-nav">
+    <button class="nav-pill">全部车型</button>
+    <button class="nav-pill">电动</button>
+    <button class="nav-pill">混合动力</button>
+    <button class="nav-pill">商用车</button>
+    <button class="nav-pill">促销活动</button>
+  </div>
+
+  <!-- Hero Banner (dark storytelling band) -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-overline">全新上市</div>
+      <h1 class="hero-title">SCENIC<br>E-TECH 电动</h1>
+      <p class="hero-subtitle">纯电出行新境界。425km 续航，智能座舱，重新定义家庭出行。</p>
+      <div class="hero-actions">
+        <button class="btn-primary">立即预约</button>
+        <button class="btn-outline-light">探索更多</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vehicle Range (white catalogue band) -->
+  <section class="section-white">
+    <div class="section-label">车型阵容</div>
+    <h2 class="section-title">探索全系车型</h2>
+    <div class="vehicle-grid">
+      <div class="vehicle-card">
+        <div class="badge-new">NEW</div>
+        <div class="vehicle-card-img">🚗</div>
+        <div class="vehicle-card-body">
+          <div class="vehicle-card-name">SCENIC E-TECH 电动</div>
+          <div class="vehicle-card-sub">
+            <span>¥289,900 起</span>
+            <span class="vehicle-card-arrow">→</span>
+          </div>
+        </div>
+      </div>
+      <div class="vehicle-card">
+        <div class="vehicle-card-img">🚙</div>
+        <div class="vehicle-card-body">
+          <div class="vehicle-card-name">MEGANE E-TECH 电动</div>
+          <div class="vehicle-card-sub">
+            <span>¥259,900 起</span>
+            <span class="vehicle-card-arrow">→</span>
+          </div>
+        </div>
+      </div>
+      <div class="vehicle-card">
+        <div class="vehicle-card-img">🏎️</div>
+        <div class="vehicle-card-body">
+          <div class="vehicle-card-name">R5 E-TECH 电动</div>
+          <div class="vehicle-card-sub">
+            <span>¥199,900 起</span>
+            <span class="vehicle-card-arrow">→</span>
+          </div>
+        </div>
+      </div>
+      <div class="vehicle-card">
+        <div class="vehicle-card-img">🚐</div>
+        <div class="vehicle-card-body">
+          <div class="vehicle-card-name">KANGOO E-TECH 电动</div>
+          <div class="vehicle-card-sub">
+            <span>¥229,900 起</span>
+            <span class="vehicle-card-arrow">→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo Tiles (2-up: dark + yellow accent) -->
+  <section class="section-dark">
+    <div class="section-dark-inner">
+      <div class="promo-grid">
+        <div class="promo-tile-dark">
+          <div class="promo-tile-title">混合动力技术</div>
+          <div class="promo-tile-desc">E-TECH 混合动力系统，燃油经济性与驾驶乐趣兼得。无需充电桩，城市通勤更轻松。</div>
+          <button class="btn-outline-light" style="margin-top: 8px;">了解详情</button>
+        </div>
+        <div class="promo-tile-yellow">
+          <div class="promo-tile-title">阳光黄限时优惠</div>
+          <div class="promo-tile-desc">即日起至 6 月 30 日，全系电动车型享专属金融方案与置换补贴。</div>
+          <button class="btn-secondary-dark" style="margin-top: 8px;">查看优惠</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Configurator (white catalogue mode) -->
+  <section class="section-white">
+    <div class="section-label">在线配置</div>
+    <h2 class="section-title">打造你的专属座驾</h2>
+    <div class="configurator" style="margin-top: var(--s-xl);">
+      <div class="configurator-visual">
+        🚗
+        <div class="configurator-visual-label">实时预览</div>
+      </div>
+      <div class="configurator-options">
+        <div class="configurator-row">
+          <div class="configurator-row-label">车身类型</div>
+          <div class="configurator-row-value">
+            <span>SUV</span>
+            <span class="configurator-row-arrow">›</span>
+          </div>
+        </div>
+        <div class="configurator-row">
+          <div class="configurator-row-label">动力系统</div>
+          <div class="configurator-row-value">
+            <span>E-TECH 电动 160kW</span>
+            <span class="configurator-row-arrow">›</span>
+          </div>
+        </div>
+        <div class="configurator-row">
+          <div class="configurator-row-label">版本</div>
+          <div class="configurator-row-value">
+            <span>Iconic</span>
+            <span class="configurator-row-arrow">›</span>
+          </div>
+        </div>
+        <div class="configurator-row">
+          <div class="configurator-row-label">车身颜色</div>
+          <div class="configurator-row-value" style="gap: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <div class="configurator-swatch active" style="background: #ffed00;"></div>
+              <div class="configurator-swatch" style="background: #000000;"></div>
+              <div class="configurator-swatch" style="background: #f7f7f7;"></div>
+              <div class="configurator-swatch" style="background: #337ab7;"></div>
+              <div class="configurator-swatch" style="background: #be6464;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="configurator-price">
+          <div>
+            <div class="configurator-price-label">建议零售价</div>
+            <div class="configurator-price-value">¥289,900</div>
+          </div>
+          <button class="btn-primary">立即配置</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Form Section (minimal inputs) -->
+  <section class="form-section">
+    <div class="form-section-inner">
+      <div class="section-label" style="color: var(--mute);">预约试驾</div>
+      <h2 class="section-title" style="margin-bottom: var(--s-xxl);">亲身体验雷诺电动</h2>
+      <div class="form-row">
+        <label class="form-label">姓名</label>
+        <input class="form-input" type="text" placeholder="请输入您的姓名">
+      </div>
+      <div class="form-row">
+        <label class="form-label">手机号码</label>
+        <input class="form-input" type="tel" placeholder="请输入 11 位手机号">
+      </div>
+      <div class="form-row">
+        <label class="form-label">意向车型</label>
+        <input class="form-input" type="text" placeholder="SCENIC E-TECH 电动">
+      </div>
+      <div style="display: flex; gap: var(--s-md); margin-top: var(--s-lg);">
+        <button class="btn-primary">提交预约</button>
+        <button class="btn-outline-dark">取消</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interaction States Demo -->
+  <section class="states-section">
+    <div class="section-label">交互状态</div>
+    <h2 class="section-title">按钮状态一览</h2>
+    <div class="states-grid">
+      <div class="state-card">
+        <div class="state-card-label">默认</div>
+        <button class="btn-primary">主要按钮</button>
+      </div>
+      <div class="state-card">
+        <div class="state-card-label">悬停</div>
+        <button class="btn-primary" style="background: var(--primary-deep);">主要按钮</button>
+      </div>
+      <div class="state-card">
+        <div class="state-card-label">深色背景</div>
+        <div style="background: var(--surface-dark); padding: 16px; border-radius: 0;">
+          <button class="btn-outline-light">轮廓按钮</button>
+        </div>
+      </div>
+      <div class="state-card">
+        <div class="state-card-label">药丸按钮</div>
+        <button class="nav-pill">筛选标签</button>
+      </div>
+      <div class="state-card">
+        <div class="state-card-label">禁用</div>
+        <button class="btn-primary" disabled style="opacity: 0.4; cursor: not-allowed;">主要按钮</button>
+      </div>
+      <div class="state-card">
+        <div class="state-card-label">错误状态</div>
+        <input class="form-input form-input-error" type="text" value="1380000" style="width: 100%;">
+        <div class="form-error">请输入有效的手机号码</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (dark band) -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-col-title">车型</div>
+          <a href="#">SCENIC E-TECH 电动</a>
+          <a href="#">MEGANE E-TECH 电动</a>
+          <a href="#">R5 E-TECH 电动</a>
+          <a href="#">KANGOO E-TECH 电动</a>
+          <a href="#">全系车型对比</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">服务与支持</div>
+          <a href="#">预约试驾</a>
+          <a href="#">金融方案</a>
+          <a href="#">售后服务</a>
+          <a href="#">充电网络</a>
+          <a href="#">常见问题</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">关于雷诺</div>
+          <a href="#">品牌故事</a>
+          <a href="#">新闻中心</a>
+          <a href="#">可持续发展</a>
+          <a href="#">加入我们</a>
+          <a href="#">联系方式</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Renault. 保留所有权利。</span>
+        <span>隐私政策 · 使用条款 · Cookie 设置</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
