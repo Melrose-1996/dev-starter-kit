@@ -10,6 +10,7 @@
 | `rules/*.md` | 8 份按需专项规则（`dev-lifecycle.md`、`anti-patterns.md`、`frontend-security-coding.md`、`long-session-hygiene.md`、`decision-making.md`、`learning-workflow.md`、`learning-teaching.md`、`ui-design.md`） |
 | `skills/` | 12 个纯净通用 Skills（新增 4 个研发闭环：`repo-onboard`、`feature-plan`、`feature-qa-pr`、`dev-retro`，配套模板已内嵌至各自 `SKILL.md` / `references/` 自包含；原有 8 个：`agent-team-translator`、`build-with-agent-team`、`create-team-skill`、`daily`、`learn-orchestrate`、`memory-doctor`、`remember`、`ui-design`） |
 | `hooks/` | 跨平台 Python 3 生命周期 Hook（`inject-pitfalls.py`：自动扫描本地 `work-vault/01-projects/` 防坑速查表并在 `SessionStart` 注入索引） |
+| `docs/` | 给人看的速查文档（`dev-lifecycle-cheatsheet.md`：7 阶段流程、三档路由与过渡口令一屏速查卡，可直接放进 Obsidian `02-learning/` 随时翻） |
 | `knowledge/` | 脱敏公开方法论库（`software-engineering-principles.md`、`harness-engineering-kb`、`hermes-agent-kb`、`ui-design-kb`） |
 | `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装 SOP、纯净工作 Vault 骨架、`project-harness/` 4 份研发档案模板、`hooks/` 双平台 Hook 模板、`local-config.example.json`、`obsidian-appearance/` 纯外观样式包、`verify-setup.ps1` 与 `VERIFICATION_RUBRIC.md` |
 
