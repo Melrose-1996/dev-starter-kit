@@ -7,19 +7,43 @@
 | 目录 / 文件 | 内容说明 |
 | --- | --- |
 | `rules/GLOBAL_RULES.md` | 核心全局规则（可直接作为 `GEMINI.md` / `CLAUDE.md` / `AGENTS.md`） |
-| `rules/*.md` | 6 份按需专项规则（8 条工程原则反例、前端安全编码、长会话卫生、富兰克林决策法、学习工作流、UI 设计规范） |
-| `skills/` | 8 个纯净通用 Skills（`agent-team-translator`、`build-with-agent-team`、`create-team-skill`、`daily`、`learn-orchestrate`、`memory-doctor`、`remember`、`ui-design`） |
+| `rules/*.md` | 8 份按需专项规则（`dev-lifecycle.md`、`anti-patterns.md`、`frontend-security-coding.md`、`long-session-hygiene.md`、`decision-making.md`、`learning-workflow.md`、`learning-teaching.md`、`ui-design.md`） |
+| `skills/` | 12 个纯净通用 Skills（新增 4 个研发闭环：`repo-onboard`、`feature-plan`、`feature-qa-pr`、`dev-retro`，配套模板已内嵌至各自 `SKILL.md` / `references/` 自包含；原有 8 个：`agent-team-translator`、`build-with-agent-team`、`create-team-skill`、`daily`、`learn-orchestrate`、`memory-doctor`、`remember`、`ui-design`） |
+| `hooks/` | 跨平台 Python 3 生命周期 Hook（`inject-pitfalls.py`：自动扫描本地 `work-vault/01-projects/` 防坑速查表并在 `SessionStart` 注入索引） |
 | `knowledge/` | 脱敏公开方法论库（`software-engineering-principles.md`、`harness-engineering-kb`、`hermes-agent-kb`、`ui-design-kb`） |
-| `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装 SOP、纯净工作 Vault 骨架、`obsidian-appearance/` 纯外观样式包、`verify-setup.ps1` 只读验收脚本、`VERIFICATION_RUBRIC.md` 终审打分标准 |
+| `templates/` | Windows 开荒提示词、Obsidian + MemPalace 3.3.1 安装 SOP、纯净工作 Vault 骨架、`project-harness/` 4 份研发档案模板、`hooks/` 双平台 Hook 模板、`local-config.example.json`、`obsidian-appearance/` 纯外观样式包、`verify-setup.ps1` 与 `VERIFICATION_RUBRIC.md` |
 
 ## 新电脑一键交给 AI 的启用口令
 
 ```text
 请先读取当前仓库的 README.md、rules/GLOBAL_RULES.md 和 templates/ 下的 SOP，按以下顺序帮我初始化：
 1. 先按 `templates/windows-dev-setup-prompt.md` 做阶段 0 只读体检，汇报后再装环境；
-2. 将 `rules/GLOBAL_RULES.md` 安装到本机 AI 工具全局规则（先备份旧文件），并按需复制/挂载本仓 `rules/` 与 `skills/` 到工具实际加载目录；
+2. 安装规则与 Skills（先备份旧文件）：
+   - 将 `rules/GLOBAL_RULES.md` 写入全局入口文件（如 `~/.gemini/GEMINI.md` 或 `~/.gemini/config/GEMINI.md`）；
+   - 将 `rules/` 下其余 8 份专项规则（不含 `GLOBAL_RULES.md`，避免双份加载）复制到 `~/.gemini/config/rules/`；
+   - 将 `skills/` 下全部 12 个子目录（含各自 `references/`）完整复制到 `~/.gemini/config/skills/`；
 3. 按 `templates/obsidian-and-mempalace-setup.md` 安装 Obsidian、复制 `work-vault-skeleton/`、部署全新空 MemPalace 3.3.1；
-4. 完成后严格按 `templates/VERIFICATION_RUBRIC.md` 运行 `templates/verify-setup.ps1` 并贴出全部原始输出 + MemPalace 5 步重启闭环原始 JSON（不要自己打 PASS，也不要在当前对话自答 Q1–Q5，盲测题由我另开空白会话执行）。
+4. 配置防坑注入 Hook（Windows 写 JSON 必须使用**无 BOM UTF-8**，如用 Python 或 `[IO.File]::WriteAllText(..., [Text.UTF8Encoding]::new($false))`）：
+   - 参照 `templates/local-config.example.json` 写入 `~/.dev-harness/local-config.json`（指向本机 `work-vault\01-projects`）；
+   - 备份原有 `~/.gemini/config/hooks.json`（如有），按 `templates/hooks/hooks.windows.json` 合并注册 `dev-harness-pitfalls`，**并核对替换成你本机真实的 `python.exe` 与 `dev-starter-kit` 绝对路径**（避开 `WindowsApps` 假别名）；
+5. 完成后严格按 `templates/VERIFICATION_RUBRIC.md` 运行 `templates/verify-setup.ps1` 并贴出全部原始输出 + MemPalace 5 步重启闭环原始 JSON（不要自己打 PASS，也不要在当前对话自答盲测题）。
+```
+
+## 已有公司电脑增量同步与升级口令（单向只读拉取）
+
+> 适用于已按上述流程初始化好的公司 Windows 电脑（单向 `git pull`，**严禁**从公司电脑反向 push 任何内容）。
+
+```text
+请帮我增量同步 `D:\workspace\dev-starter-kit` 的最新工程研发方法论与 Hook，只读拉取不向远端推送：
+1. 在 `D:\workspace\dev-starter-kit` 执行 `git status`（确认干净）与 `git pull --ff-only origin main`；
+2. 先备份原有全局规则文件和 `~/.gemini/config/hooks.json`（如有，保留 `.bak`），再精准更新：
+   - 用 `rules/GLOBAL_RULES.md` 更新当前生效的全局 `GEMINI.md`（先核实本机生效路径是 `~/.gemini/GEMINI.md` 还是 `~/.gemini/config/GEMINI.md`）；
+   - 将 `rules/dev-lifecycle.md` 复制到 `~/.gemini/config/rules/dev-lifecycle.md`（不要把 `GLOBAL_RULES.md` 复制进 `rules/`）；
+   - 将 4 个新增研发 Skill（`repo-onboard`、`feature-plan`、`feature-qa-pr`、`dev-retro`，含各自 `references/`）完整复制到 `~/.gemini/config/skills/`，并同步更新 `remember/SKILL.md`（确保已部署总数为 12）；
+3. 用**无 BOM UTF-8**（建议直接用本机真实 Python 写盘，禁止 PowerShell 5.1 `Set-Content -Encoding UTF8`）配置 Hook：
+   - 写入 `~/.dev-harness/local-config.json` 指向 `D:\workspace\work-vault\01-projects`；
+   - 按 `templates/hooks/hooks.windows.json` 合并注册 `dev-harness-pitfalls` 到 `~/.gemini/config/hooks.json`，**务必核对并替换为本机真实的 `python.exe`（如 `D:\workspace\tools\mempalace-env\Scripts\python.exe`）与 `dev-starter-kit` 实际路径**；
+4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\workspace\dev-starter-kit\templates\verify-setup.ps1"`，并直接用本机真实 `python.exe` 干跑一次 `D:\workspace\tools\mempalace-env\Scripts\python.exe -B D:\workspace\dev-starter-kit\hooks\inject-pitfalls.py --dry-run`，贴出全部原始输出给我终审。
 ```
 
 ## 安全边界

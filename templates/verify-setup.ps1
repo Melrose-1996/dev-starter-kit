@@ -166,8 +166,9 @@ foreach ($cfg in $mcpCandidates) {
   if (Test-Path $cfg) {
     $bakExists = (@(Get-ChildItem ($cfg + ".bak*") -ErrorAction SilentlyContinue).Count -gt 0)
     try {
-      $raw = Get-Content $cfg -Raw -Encoding UTF8
-      $json = $raw | ConvertFrom-Json
+      $raw = Get-Content $cfg -Raw -Encoding UTF8 -ErrorAction Stop
+      if ([string]::IsNullOrWhiteSpace($raw)) { throw "Empty JSON file" }
+      $json = $raw | ConvertFrom-Json -ErrorAction Stop
       $hasMp = $false
       if ($json.mcpServers -and $json.mcpServers.PSObject.Properties.Name -contains "mempalace") { $hasMp = $true }
       Write-Host ("MCP cfg: " + $cfg + " | JSON=VALID | has_mempalace=" + $hasMp + " | backup_exists=" + $bakExists)
@@ -177,18 +178,48 @@ foreach ($cfg in $mcpCandidates) {
   }
 }
 
-Write-Section "8. RULES, SKILLS & SCRIPTS DEPLOYMENT"
+Write-Section "8. RULES, SKILLS, HOOKS & SCRIPTS DEPLOYMENT"
 Write-Host ("KitRoot exists: " + (Test-Path $KitRoot))
 if (Test-Path $KitRoot) {
   $kitSkillCount = @(Get-ChildItem (Join-Path $KitRoot "skills") -Recurse -Filter "SKILL.md" -ErrorAction SilentlyContinue).Count
   Write-Host ("Kit skills SKILL.md count: " + $kitSkillCount)
+  $lifecycleRule = Join-Path $KitRoot "rules\dev-lifecycle.md"
+  Write-Host ("Kit dev-lifecycle.md exists: " + (Test-Path $lifecycleRule))
+  $pyExec = ""
+  if (Test-Path $mpPy) {
+    $pyExec = $mpPy
+  } else {
+    $realPy = @(Get-Command python -All -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source | Where-Object { $_ -notmatch "WindowsApps" })
+    if ($realPy.Count -gt 0) { $pyExec = $realPy[0] }
+  }
   $uiScript = Join-Path $KitRoot "knowledge\ui-design-kb\scripts\convert-tokens.py"
-  if ((Test-Path $uiScript) -and (Test-Path $mpPy)) {
-    $pyOk = $(& $mpPy -B -m py_compile $uiScript 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { "OK" } else { "FAIL" })
+  if ((Test-Path $uiScript) -and $pyExec) {
+    $pyOk = $(& $pyExec -B -m py_compile $uiScript 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { "OK" } else { "FAIL" })
     Write-Host ("ui-design convert-tokens.py compile: " + $pyOk)
-  } elseif ((Test-Path $uiScript) -and (Get-Command python -ErrorAction SilentlyContinue)) {
-    $pyOk = $(& python -B -m py_compile $uiScript 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { "OK" } else { "FAIL" })
-    Write-Host ("ui-design convert-tokens.py compile: " + $pyOk)
+  }
+  $hookScript = Join-Path $KitRoot "hooks\inject-pitfalls.py"
+  Write-Host ("Kit inject-pitfalls.py exists: " + (Test-Path $hookScript))
+  if ((Test-Path $hookScript) -and $pyExec) {
+    $hookCompile = $(& $pyExec -B -m py_compile $hookScript 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { "OK" } else { "FAIL" })
+    Write-Host ("inject-pitfalls.py compile: " + $hookCompile)
+    try {
+      $dryOut = (& $pyExec -B $hookScript --dry-run --projects-dir (Join-Path $VaultRoot "01-projects") 2>$null | Out-String).Trim()
+      if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($dryOut)) { throw "Exit=$LASTEXITCODE or empty stdout" }
+      $null = $dryOut | ConvertFrom-Json -ErrorAction Stop
+      Write-Host ("inject-pitfalls.py dry-run (explicit dir): VALID (exit=0, len=" + $dryOut.Length + ")")
+    } catch {
+      Write-Host ("inject-pitfalls.py dry-run (explicit dir): INVALID (" + $_.Exception.Message + ")")
+    }
+    try {
+      $dryDefaultOut = (& $pyExec -B $hookScript --dry-run 2>$null | Out-String).Trim()
+      if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($dryDefaultOut)) { throw "Exit=$LASTEXITCODE or empty stdout" }
+      $null = $dryDefaultOut | ConvertFrom-Json -ErrorAction Stop
+      Write-Host ("inject-pitfalls.py dry-run (local-config/default): VALID (exit=0, len=" + $dryDefaultOut.Length + ")")
+    } catch {
+      Write-Host ("inject-pitfalls.py dry-run (local-config/default): INVALID (" + $_.Exception.Message + ")")
+    }
+  } elseif (Test-Path $hookScript) {
+    Write-Host "inject-pitfalls.py check: SKIPPED (no real python found; WindowsApps stub excluded)"
   }
 }
 
@@ -197,6 +228,7 @@ foreach ($rf in @(
   "$env:USERPROFILE\.claude\CLAUDE.md",
   "$env:USERPROFILE\.gemini\GEMINI.md",
   "$env:USERPROFILE\.gemini\config\GEMINI.md",
+  "$env:USERPROFILE\.gemini\config\rules\dev-lifecycle.md",
   "D:\workspace\AGENTS.md",
   "D:\workspace\CLAUDE.md",
   "D:\workspace\GEMINI.md"
@@ -212,14 +244,52 @@ Write-Host "Deployed skills count (must be in tool-loaded dir, not just KitRoot)
 foreach ($sd in @(
   "$env:USERPROFILE\.claude\skills",
   "$env:USERPROFILE\.gemini\skills",
+  "$env:USERPROFILE\.gemini\config\skills",
   "$env:USERPROFILE\.gemini\antigravity\skills",
   "D:\workspace\.claude\skills",
   "D:\workspace\.agents\skills"
 )) {
   if (Test-Path $sd) {
     $c = @(Get-ChildItem $sd -Recurse -Filter "SKILL.md" -ErrorAction SilentlyContinue).Count
-    Write-Host ("  " + $sd + " | SKILL.md=" + $c)
+    $hasDev = @("repo-onboard","feature-plan","feature-qa-pr","dev-retro") | Where-Object { Test-Path (Join-Path $sd "$_\SKILL.md") }
+    Write-Host ("  " + $sd + " | SKILL.md=" + $c + " | dev_skills=" + $hasDev.Count + "/4")
   }
+}
+
+Write-Host "Hooks & local-config checks:"
+$hooksCfg = "$env:USERPROFILE\.gemini\config\hooks.json"
+if (Test-Path $hooksCfg) {
+  $hbak = (@(Get-ChildItem ($hooksCfg + ".bak*") -ErrorAction SilentlyContinue).Count -gt 0)
+  $hbytes = [System.IO.File]::ReadAllBytes($hooksCfg)
+  $hasBom = ($hbytes.Length -ge 3 -and $hbytes[0] -eq 0xEF -and $hbytes[1] -eq 0xBB -and $hbytes[2] -eq 0xBF)
+  try {
+    $hraw = Get-Content $hooksCfg -Raw -Encoding UTF8 -ErrorAction Stop
+    if ([string]::IsNullOrWhiteSpace($hraw)) { throw "Empty JSON" }
+    $hjson = $hraw | ConvertFrom-Json -ErrorAction Stop
+    $hasPitfallsHook = ($hraw -match '"SessionStart"' -and $hraw -match 'inject-pitfalls\.py')
+    Write-Host ("  " + $hooksCfg + " | JSON=VALID | has_pitfalls_hook=" + $hasPitfallsHook + " | utf8_bom=" + $hasBom + " | backup=" + $hbak)
+  } catch {
+    Write-Host ("  " + $hooksCfg + " | JSON=INVALID | utf8_bom=" + $hasBom + " | backup=" + $hbak)
+  }
+} else {
+  Write-Host ("  MISSING: " + $hooksCfg)
+}
+
+$localCfg = "$env:USERPROFILE\.dev-harness\local-config.json"
+if (Test-Path $localCfg) {
+  $lbytes = [System.IO.File]::ReadAllBytes($localCfg)
+  $lBom = ($lbytes.Length -ge 3 -and $lbytes[0] -eq 0xEF -and $lbytes[1] -eq 0xBB -and $lbytes[2] -eq 0xBF)
+  try {
+    $lraw = Get-Content $localCfg -Raw -Encoding UTF8 -ErrorAction Stop
+    if ([string]::IsNullOrWhiteSpace($lraw)) { throw "Empty JSON" }
+    $ljson = $lraw | ConvertFrom-Json -ErrorAction Stop
+    $hasVaultCfg = ($null -ne $ljson.vaultRoot -or $null -ne $ljson.vaultProjectsDirs)
+    Write-Host ("  " + $localCfg + " | JSON=VALID | has_vault_path=" + $hasVaultCfg + " | utf8_bom=" + $lBom)
+  } catch {
+    Write-Host ("  " + $localCfg + " | JSON=INVALID | utf8_bom=" + $lBom)
+  }
+} else {
+  Write-Host ("  MISSING: " + $localCfg)
 }
 
 Write-Section "9. ISOLATION & SECURITY CHECK (MUST BE CLEAN)"

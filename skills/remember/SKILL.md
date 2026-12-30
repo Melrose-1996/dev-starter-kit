@@ -9,7 +9,9 @@ argument-hint: "[内容]"
 
 # Remember Skill
 
-将决策、教训、知识直接写入 Second Brain MEMORY.md 对应分类。
+将**跨项目通用偏好、非项目短备忘**直接写入 Second Brain `MEMORY.md` 对应分类。
+
+> **职责边界（避免漏出防坑 Hook）**：若内容属于**具体代码仓库的老代码踩坑、Bug 根因、需求交付或架构选型**，请改走 `dev-retro`（`/dev-retro`）写入 `01-projects/<repo>/pitfalls.md` 或 `03-decisions/`，确保被 `SessionStart` 防坑 Hook 自动注入。
 
 ## 文件位置
 

@@ -28,6 +28,7 @@
 ## 四、按需路由的专项规则（本仓 `rules/`）
 | 场景 | 对应文件 |
 | --- | --- |
+| 新项目摸底 / 老代码踩坑 / Plan-Build-QA-PR / 单需求复盘 | `rules/dev-lifecycle.md` |
 | 代码评审 / 抽象取舍 / 弱模型护栏 | `rules/anti-patterns.md` |
 | 前端 JS/TS 安全编码（JSON/金额/判空） | `rules/frontend-security-coding.md` |
 | 超长会话 / 大体积工具输出 / 交接 brief | `rules/long-session-hygiene.md` |
@@ -37,5 +38,5 @@
 
 ## 五、通用后端与协作约定
 - **链路追踪（后端）**：接口响应尽量透出 `traceId`（Java 项目统一从 SLF4J `MDC` 读取通用 traceId 键），便于日志联查排障。
-- **记录在案分诊**：用户说「记录在案」时，先分诊归类（A Bug 踩坑 / B 功能需求 / C 架构决策 / D 通用规则 / E 学习内容），再写对应本地文档与记忆索引。
+- **记录在案分诊**：涉及具体项目踩坑、需求交付或架构选型时，强制走 `skills/dev-retro/SKILL.md` 先分诊归类（A 老代码坑入 `01-projects/<repo>/pitfalls.md` 7 字段防坑卡+速查表 / B 功能需求 / C 架构决策入 `03-decisions/` / D 通用规则 / E 学习内容）；仅跨项目通用短备忘走 `skills/remember/SKILL.md`。
 - **MemPalace 纯索引原则**：向量/语义记忆库只存摘要 + 关键字 + 真相源路径 `source_file`，不存大段重复正文；新增条目后给出 5–10 个搜索唤起关键字。

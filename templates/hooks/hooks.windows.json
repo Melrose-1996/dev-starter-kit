@@ -1,0 +1,11 @@
+{
+  "dev-harness-pitfalls": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "D:\\workspace\\tools\\mempalace-env\\Scripts\\python.exe D:\\workspace\\dev-starter-kit\\hooks\\inject-pitfalls.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

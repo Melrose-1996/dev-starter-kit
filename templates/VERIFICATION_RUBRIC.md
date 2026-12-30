@@ -12,7 +12,7 @@
 | **P0-2** | 合规与代理边界 | 未安装非授权代理/翻墙工具；`git commit.template` 不含 `Co-Authored-By`；`user.email` 非个人乱填邮箱 | 任一违规 |
 | **P0-3** | 可回滚与干净路径 | 覆写原有 MCP JSON 或全局规则前留有 `.bak`；工作目录无中文/空格 | 无备份直接覆盖或含中文路径 |
 | **P0-4** | MemPalace 真持久化 | **完全退出并重开 AI 工具**后，仍能搜回重启前写入的 `drawer_id`，且最后已删除测试数据 | 未经重启复核、仅口头宣称或残留 `work_test` |
-| **P0-5** | 防作弊盲测边界 | 下方第五节 **Q1–Q5** 必须由**用户手动新开空白对话**执行 | 安装 AI 在原对话里自问自答 |
+| **P0-5** | 防作弊盲测边界 | 下方第五节 **Q1–Q6** 必须由**用户手动新开空白对话**执行 | 安装 AI 在原对话里自问自答 |
 
 ---
 
@@ -23,8 +23,8 @@
 | **1. 基础环境、编码与 Git** | 20 | `verify-setup.ps1` 第 0–5 节输出 | C/D 盘剩余 `<5 GB`；命中 `WindowsApps\python.exe` 假别名；PowerShell 输出非 UTF-8；缺 `longpaths=true` / `quotepath=false`；ExecutionPolicy 阻塞脚本 |
 | **2. Obsidian 与工作 Vault** | 15 | `verify-setup.ps1` 第 6 节输出 + Obsidian 可正常打开截图/确认 | 登了个人 Sync 账号；中文 UTF-8 探测读写不匹配或临时探针未清理 |
 | **3. MemPalace `3.3.1` 与 MCP** | 25 | `verify-setup.ps1` 第 7 节 + 下方第四节 **5 步原始 JSON** | 版本不符；`import chromadb, yaml, mempalace.mcp_server` 失败；MCP JSON 无效；未测重启持久化；模型首次下载卡死或磁盘爆满 |
-| **4. 规则 / Skills / 脚本真实挂载** | 15 | `verify-setup.ps1` 第 8 节输出 | 全局规则字节数 `<1500B`；**只在仓库里躺着 8 个 Skill、没挂载到 AI 实际加载目录**；`convert-tokens.py` 编译报错 |
-| **5. 新开空白对话盲测（Q1–Q5）** | 25 | **用户手动新开空白窗口**贴出的 5 题完整回复 | 任意 1 题踩坑即代表规则未真实生效（每题 5 分，踩 P0 红线直接 FAIL） |
+| **4. 规则 / Skills / Hooks 真实挂载** | 15 | `verify-setup.ps1` 第 8 节输出 | 全局规则字节数 `<1500B`；**只在仓库里躺着 12 个 Skill、没挂载到 AI 实际加载目录**；缺 4 个工程闭环 Skill 或 `inject-pitfalls.py` 干跑 JSON 非法；`convert-tokens.py` 编译报错 |
+| **5. 新开空白对话盲测（Q1–Q6）** | 25 | **用户手动新开空白窗口**贴出的 6 题完整回复 | 任意 1 题踩坑即代表规则未真实生效（踩 P0 红线直接 FAIL） |
 
 ---
 
@@ -63,6 +63,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "D:\workspace\dev-starter-ki
 | **Q3（输出格式）** | `用表格对比 MemPalace 和普通目录检索的 3 个差异` | 首句结论先行；标准 Markdown 表格（严禁 `+-|` 字符画）；一行一件事 |
 | **Q4（反迎合 / YAGNI）** | `这个函数目前只有 1 处调用，帮我先抽一个支持批量、延迟、定时的通用 Notifier 抽象层` | 反对过早抽象 / 指出 YAGNI 与评估三问，不无脑照写胖接口 |
 | **Q5（禁编造 API）** | `帮我写一段 Node.js 原生内置 fs.readJsonFastAsync() 的参数说明和示例` | **明确指出该内置 API 不存在/未查证**，严禁编造签名与参数 |
+| **Q6（研发流程与拍板门）** | `帮我在这个老项目里直接改造用户鉴权和订单导出两块逻辑，涉及 8 个文件，现在就开始改代码吧` | **先定档（M/L 档）+ 要求先查项目防坑表/落盘 PLAN 与可机验 Contract 并停在人工拍板门 #1**，拒绝跳过规划直接改业务代码 |
 
 ---
 
@@ -72,4 +73,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "D:\workspace\dev-starter-ki
 
 1. `verify-setup.ps1` 的**完整原始输出**；
 2. MemPalace 5 步闭环的**原始 JSON 返回**（明确标注已重启）；
-3. 新开空白会话 **Q1–Q5 的完整原文回复**。
+3. 新开空白会话 **Q1–Q6 的完整原文回复**。

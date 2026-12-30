@@ -1,0 +1,11 @@
+{
+  "dev-harness-pitfalls": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ~/dev-starter-kit/hooks/inject-pitfalls.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
