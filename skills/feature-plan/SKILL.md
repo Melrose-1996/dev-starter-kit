@@ -29,9 +29,11 @@ argument-hint: "[需求描述或任务链接/摘要]"
 
 | 档位 | 判定条件 | 后续路径 |
 | --- | --- | --- |
-| **S 档** | 预计 ≤ 2 小时、改动 ≤ 3 文件、无接口/数据模型破坏性变更、低风险 | 对话输出 **5 行精简方案**（改哪 / 怎么改 / 命中防坑点 / 怎么验证 / 风险），用户点头即可直接 Build |
-| **M 档** | 半天–3 天、常规功能开发、跨多层改造或逻辑较复杂的 Bug 修复 | 落盘 `<VAULT_PROJECT_DIR>/tasks/YYYY-MM-DD-<slug>/PLAN.md`（含 Deliverable Contract）→ **触发人工拍板门 #1** |
+| **S 档** | 仅限 Git 仓库内 ≤ 1 个已有源码文件且改动 ≤ 30 行，低风险，如改一处文案或小逻辑 | 对话输出 **5 行精简方案**（改哪 / 怎么改 / 命中防坑点 / 怎么验证 / 风险），用户点头即可直接 Build |
+| **M 档** | 新建任意源码文件、修改超过 30 行、多文件改动、非 Git 临时目录、常规功能开发或复杂 Bug 修复 | 落盘 `<VAULT_PROJECT_DIR>/tasks/YYYY-MM-DD-<slug>/PLAN.md`（含 Deliverable Contract）→ **触发人工拍板门 #1** |
 | **L 档** | 跨周、架构重构、核心高危链路、数据库迁移或大范围老代码重写 | 在 M 档基础上拆分为多个可独立验收 Sprint + 完整 **GQM 5 元素 + MECE 双检 + Rubric（A/B/C/F）** → **触发人工拍板门 #1** |
+
+即使只新建一个 HTML Demo 或脚本，也按 M 档起步派单 Codex。非 Git 临时目录（含 scratch）先 `git init` 并建立初始提交，再按 M 档派单。
 
 若需求本身存在关键歧义（如产品边界不清、老接口兼容性不明、两种实现代价差很多），**先提 2–3 个高杠杆决策问题（附推荐选项）收敛意图**，再落盘 Plan。
 
@@ -70,7 +72,7 @@ argument-hint: "[需求描述或任务链接/摘要]"
 
 ## 批准后的 Build 阶段接力与过程同步提醒
 
-- **S 档（小修 ≤2h）**：直接在 Antigravity（切换 `Gemini Helium` 省额度）完成改码与局部验证，不启派单；
+- **S 档**由 Antigravity 完成小修与局部验证。若需新建源码文件、修改多个源码文件或累计改动超过 30 行，立即停下，按 M 档重新规划并派单。
 - **M / L 档**由 Antigravity 轻指挥，拍板后依次派发编码员和独立测试员。写明各自允许修改的文件和 L1 命令，配置 `projects.<repo>.l1Commands` 或逐次传 `--l1-cmd`。主工作区有未提交改动或并发开发时必须用 `--worktree`。Codex 默认 `high`，复杂任务可加 `--effort xhigh`。
   ```bash
   python "<KIT_ROOT>/scripts/dispatch.py" build --task-dir "<TASK_DIR>" --repo "<REPO_ROOT>" --worktree --separate-tests

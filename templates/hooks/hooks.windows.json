@@ -7,5 +7,19 @@
         "timeout": 5
       }
     ]
+  },
+  "dev-harness-delegate-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "D:\\workspace\\tools\\mempalace-env\\Scripts\\python.exe D:\\workspace\\dev-starter-kit\\hooks\\guard-delegate.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }

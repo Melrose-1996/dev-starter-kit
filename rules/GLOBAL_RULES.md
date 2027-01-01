@@ -2,6 +2,13 @@
 
 > 可直接作为 `GEMINI.md`、`CLAUDE.md` 或工作区 `AGENTS.md` 使用；专项场景规则见同目录 `rules/*.md`。
 
+## Antigravity 轻指挥与三模型派单硬红线（严禁绕过）
+
+1. **新建任意源码文件或修改源码超过 30 行，严禁 Antigravity 直接手写。** 单个 HTML Demo、脚本也按 M 档起步。仅限 Git 仓库内低风险小修，涉及 ≤ 1 个已有源码文件且改动 ≤ 30 行，才可走 S 档。
+2. **非 Git 临时目录也必须派单。** 在 scratch 等目录先 `git init`，核对待提交文件并排除敏感内容后建立初始提交。空目录可用 `git commit --allow-empty -m init`。
+3. **按顺序派单。** Antigravity 先按 `/feature-plan` 建任务目录写 `PLAN.md`，获批后用 `scripts/dispatch.py build --separate-tests` 派 Codex 编码，再用 `test` 派独立 Codex 写测试，最后用 `qa` 交 DeepSeek 盲审。默认不加 `--pane`。仅用户明确要求直写时可跳过派单，找不到 Codex CLI 时按 `rules/dev-lifecycle.md` 的无账号退路执行。
+4. **每次代码交付末尾必须附「三模型真实调用回执表」。** 逐行列出 Antigravity 总控、Codex 编码、独立 Codex 测试、DeepSeek 盲审的实际调用状态和证据。未调用须写明原因，严禁虚报通过。
+
 ## 一、沟通与表达规范
 1. **全程中文 + 结论先行**：每个回答先 1 句直给结论；禁止多层嵌套列表和「括号套括号」；不机械复述刚做过的事。
 2. **中译去噪**：英文长句与陌生专业术语附中文翻译（穿插具体代码/业务场景助理解）；`API / PR / Bug / hook / workflow` 等日常高频词不反复加括号翻译。

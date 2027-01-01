@@ -222,6 +222,28 @@ if (Test-Path $KitRoot) {
     Write-Host "inject-pitfalls.py check: SKIPPED (no real python found; WindowsApps stub excluded)"
   }
 
+  $guardScript = Join-Path $KitRoot "hooks\guard-delegate.py"
+  $guardExists = Test-Path -LiteralPath $guardScript -PathType Leaf
+  Write-Host ("Kit guard-delegate.py exists: " + $guardExists)
+  if ($guardExists -and $pyExec) {
+    # Compile in memory so verification never writes a .pyc in the kit.
+    & $pyExec -W error -B -c "import pathlib, sys; p = pathlib.Path(sys.argv[1]); compile(p.read_bytes(), str(p), 'exec')" $guardScript 2>$null
+    $guardCompile = if ($LASTEXITCODE -eq 0) { "OK" } else { "FAIL" }
+    Write-Host ("guard-delegate.py compile: " + $guardCompile)
+    try {
+      $guardOut = (& $pyExec -W error -B $guardScript --self-test --force-enforce 2>$null | Out-String).Trim()
+      $guardResult = $guardOut | ConvertFrom-Json -ErrorAction Stop
+      if ($LASTEXITCODE -ne 0 -or $guardResult.ok -ne $true -or $guardResult.cases.Count -ne 4) {
+        throw "Unexpected self-test result"
+      }
+      Write-Host "guard-delegate.py --self-test: OK (4/4)"
+    } catch {
+      Write-Host "guard-delegate.py --self-test: FAIL"
+    }
+  } elseif ($guardExists) {
+    Write-Host "guard-delegate.py check: SKIPPED (no real python found)"
+  }
+
   $dispatchScript = Join-Path $KitRoot "scripts\dispatch.py"
   Write-Host ("Kit scripts\dispatch.py exists: " + (Test-Path $dispatchScript))
   if ((Test-Path $dispatchScript) -and $pyExec) {
@@ -282,7 +304,13 @@ if (Test-Path $hooksCfg) {
     if ([string]::IsNullOrWhiteSpace($hraw)) { throw "Empty JSON" }
     $hjson = $hraw | ConvertFrom-Json -ErrorAction Stop
     $hasPitfallsHook = ($hraw -match '"SessionStart"' -and $hraw -match 'inject-pitfalls\.py')
-    Write-Host ("  " + $hooksCfg + " | JSON=VALID | has_pitfalls_hook=" + $hasPitfallsHook + " | utf8_bom=" + $hasBom + " | backup=" + $hbak)
+    $hasDelegateGuard = $false
+    foreach ($definition in $hjson.PSObject.Properties) {
+      foreach ($group in $definition.Value.PreToolUse) {
+        if ($group.hooks.command -match 'guard-delegate\.py') { $hasDelegateGuard = $true }
+      }
+    }
+    Write-Host ("  " + $hooksCfg + " | JSON=VALID | has_pitfalls_hook=" + $hasPitfallsHook + " | has_delegate_guard=" + $hasDelegateGuard + " | utf8_bom=" + $hasBom + " | backup=" + $hbak)
   } catch {
     Write-Host ("  " + $hooksCfg + " | JSON=INVALID | utf8_bom=" + $hasBom + " | backup=" + $hbak)
   }

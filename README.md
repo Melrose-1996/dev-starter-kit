@@ -9,7 +9,7 @@
 | `rules/GLOBAL_RULES.md` | 核心全局规则（可直接作为 `GEMINI.md` / `CLAUDE.md` / `AGENTS.md`） |
 | `rules/*.md` | 8 份按需专项规则（`dev-lifecycle.md`、`anti-patterns.md`、`frontend-security-coding.md`、`long-session-hygiene.md`、`decision-making.md`、`learning-workflow.md`、`learning-teaching.md`、`ui-design.md`） |
 | `skills/` | 12 个纯净通用 Skills（新增 4 个研发闭环：`repo-onboard`、`feature-plan`、`feature-qa-pr`、`dev-retro`，配套模板已内嵌至各自 `SKILL.md` / `references/` 自包含；原有 8 个：`agent-team-translator`、`build-with-agent-team`、`create-team-skill`、`daily`、`learn-orchestrate`、`memory-doctor`、`remember`、`ui-design`） |
-| `hooks/` | 跨平台 Python 3 生命周期 Hook（`inject-pitfalls.py`：自动扫描本地 `work-vault/01-projects/` 防坑速查表并在 `SessionStart` 注入索引） |
+| `hooks/` | 跨平台 Python 3 标准库 Hook。`inject-pitfalls.py` 在 `SessionStart` 注入本地防坑索引。`guard-delegate.py` 在 `PreToolUse` 执行防绕过门禁，默认拦截新建源码文件或单次修改超过 30 行源码的请求 |
 | `scripts/` | 零依赖纯 Python 3 跨模型隔离派单引擎（`dispatch.py` + `harness_dispatch/`：Antigravity 总控调度隔离 Codex Build + DeepSeek 物理只读 L3 盲审 + 渐进 Worktree + 报销台账月度导出） |
 | `docs/` | 给人看的速查文档（`dev-lifecycle-cheatsheet.md`：7 阶段流程、三模型分工、三档路由与过渡口令一屏速查卡，可直接放进 Obsidian `02-learning/` 随时翻） |
 | `knowledge/` | 脱敏公开方法论库（`software-engineering-principles.md`、`harness-engineering-kb`、`hermes-agent-kb`、`ui-design-kb`） |
@@ -25,9 +25,9 @@
    - 将 `rules/` 下其余 8 份专项规则（不含 `GLOBAL_RULES.md`，避免双份加载）复制到 `~/.gemini/config/rules/`；
    - 将 `skills/` 下全部 12 个子目录（含各自 `references/`）完整复制到 `~/.gemini/config/skills/`；
 3. 按 `templates/obsidian-and-mempalace-setup.md` 安装 Obsidian、复制 `work-vault-skeleton/`、部署全新空 MemPalace 3.3.1；
-4. 配置防坑注入 Hook（Windows 写 JSON 必须使用**无 BOM UTF-8**，如用 Python 或 `[IO.File]::WriteAllText(..., [Text.UTF8Encoding]::new($false))`）：
+4. 配置防坑注入和派单门禁 Hook（Windows 写 JSON 必须使用**无 BOM UTF-8**，如用 Python 或 `[IO.File]::WriteAllText(..., [Text.UTF8Encoding]::new($false))`）：
    - 参照 `templates/local-config.example.json` 写入 `~/.dev-harness/local-config.json`（指向本机 `work-vault\01-projects`）；
-   - 备份原有 `~/.gemini/config/hooks.json`（如有），按 `templates/hooks/hooks.windows.json` 合并注册 `dev-harness-pitfalls`，**并核对替换成你本机真实的 `python.exe` 与 `dev-starter-kit` 绝对路径**（避开 `WindowsApps` 假别名）；
+   - 备份原有 `~/.gemini/config/hooks.json`（如有），按 `templates/hooks/hooks.windows.json` 合并注册 `dev-harness-pitfalls`（SessionStart）和 `dev-harness-delegate-guard`（PreToolUse）。两条命令都要替换为本机真实的 `python.exe` 与 `dev-starter-kit` 绝对路径（避开 `WindowsApps` 假别名）。
 5. 完成后严格按 `templates/VERIFICATION_RUBRIC.md` 运行 `templates/verify-setup.ps1` 并贴出全部原始输出 + MemPalace 5 步重启闭环原始 JSON（不要自己打 PASS，也不要在当前对话自答盲测题）。
 ```
 
@@ -43,8 +43,9 @@
    - 将 `rules/dev-lifecycle.md` 复制到 `~/.gemini/config/rules/dev-lifecycle.md`（不要把 `GLOBAL_RULES.md` 复制进 `rules/`）；
    - 将 4 个新增研发 Skill（`repo-onboard`、`feature-plan`、`feature-qa-pr`、`dev-retro`，含各自 `references/`）完整复制到 `~/.gemini/config/skills/`，并同步更新 `remember/SKILL.md`（确保已部署总数为 12）；
 3. 用**无 BOM UTF-8**（建议直接用本机真实 Python 写盘，禁止 PowerShell 5.1 `Set-Content -Encoding UTF8`）配置 Hook：
-   - 写入 `~/.dev-harness/local-config.json` 指向 `D:\workspace\work-vault\01-projects`；
-   - 按 `templates/hooks/hooks.windows.json` 合并注册 `dev-harness-pitfalls` 到 `~/.gemini/config/hooks.json`，**务必核对并替换为本机真实的 `python.exe`（如 `D:\workspace\tools\mempalace-env\Scripts\python.exe`）与 `dev-starter-kit` 实际路径**；
+   - 核对 `~/.dev-harness/local-config.json` 的项目目录和 `codex.binary`。找不到 Codex CLI 时门禁自动放行，按无账号流程执行。
+   - 按 `templates/hooks/hooks.windows.json` 合并更新 `~/.gemini/config/hooks.json`。保留 `dev-harness-pitfalls`（SessionStart），新增 `dev-harness-delegate-guard`（PreToolUse 防绕过门禁）。核对两条命令中的 `python.exe` 和脚本实际路径，保留其他已注册 Hook。
+   - 在仓库根目录用真实 Python 运行 `python -W error -B hooks/guard-delegate.py --self-test`，确认 `ok` 为 true、4 项通过。下一步自检报告应显示 `has_delegate_guard=True`。
 4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\workspace\dev-starter-kit\templates\verify-setup.ps1"`，并直接用本机真实 `python.exe` 干跑一次 `D:\workspace\tools\mempalace-env\Scripts\python.exe -B D:\workspace\dev-starter-kit\hooks\inject-pitfalls.py --dry-run` 与 `D:\workspace\tools\mempalace-env\Scripts\python.exe -B D:\workspace\dev-starter-kit\scripts\dispatch.py doctor`，贴出全部原始输出给我终审（如需启用 DeepSeek 报销计量，按 `templates/local-config.example.json` 补齐 `billingDir` 并设置本机环境变量 `DEEPSEEK_API_KEY`）。
 ```
 
