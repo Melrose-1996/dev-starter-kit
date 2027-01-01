@@ -21,7 +21,7 @@ description: 当接手新项目或老代码摸底、记录老代码踩坑、规�
 | **1. 了解老项目** | 语言无关自动探测目录、技术栈、命令、分支与雷区，并总结**痛点、难点与现状基线（Before）** | `skills/repo-onboard/SKILL.md` | `01-projects/<repo>/project-profile.md`<br>`01-projects/<repo>/pitfalls.md` |
 | **2. 老代码踩坑** | 预防 > 定位 > 沉淀三层防坑，避免反复烧上下文踩旧坑 | `hooks/inject-pitfalls.py` + `dev-retro` | `01-projects/<repo>/pitfalls.md`（顶部速查表 + 7 字段卡片）+ 本机 MemPalace 索引 |
 | **3. Plan 规划** | 先查防坑表，再定档输出**痛点难点 → 预期结果（After）→ 对齐短句 → 可机验契约与汇报里程碑** | `skills/feature-plan/SKILL.md` | `01-projects/<repo>/tasks/YYYY-MM-DD-<slug>/PLAN.md` |
-| **4. Build 实现** | 按已批准方案逐任务落地，磁盘接力防退化；**每达成可见好结果即生成阶段同步短稿** | 主对话执行（遵循本规则第三节） | `.../progress.md`（复杂任务按需启用） |
+| **4. Build 实现** | 按已批准方案逐任务落地，磁盘接力防退化；**每达成可见好结果即生成阶段同步短稿** | 按第三节分角色派单 | `.../progress.md`（复杂任务按需启用） |
 | **5. QA 验收** | 三层阶梯验收：确定性命令 → 真用一遍抓空壳 → 按档独立盲审，沉淀真实前后对比证据 | `skills/feature-qa-pr/SKILL.md` | `.../qa-report.md`（M/L 档） |
 | **6. PR 提交** | 经人工放行后完成分支核对、清理、自检、PR 描述与**价值翻译交付汇报稿** | `skills/feature-qa-pr/SKILL.md` | 规范 Commit + PR 说明 + 交付同步稿 |
 | **7. 单需求复盘** | 5 分钟收尾：5 类分诊沉淀新坑/决策 + **Before→After 成果入档（周报/述职复用）** + 元规则剪枝 | `skills/dev-retro/SKILL.md` | 更新 `pitfalls.md` / `project-profile.md` / `03-decisions/` + MemPalace 索引 |
@@ -42,7 +42,39 @@ description: 当接手新项目或老代码摸底、记录老代码踩坑、规�
 
 ---
 
-## 三、Build 阶段纪律（吸收编排引擎核心思路）
+## 三、Antigravity 轻指挥与五角色隔离
+
+Antigravity 负责需求沟通、PLAN、两次人工拍板、L2 浏览器实测、终审和 `/dev-retro`。S 档维持轻量路径。M/L 档由 `scripts/dispatch.py` 派单，角色通过外置任务目录交接。
+
+| 角色 | 派单命令 | 权限与交接 |
+| --- | --- | --- |
+| 调研员 | `research --question "定位入口与调用链"` | Codex 只读沙箱，可在写 PLAN 前调研，简报见 `runs/*-research-brief.md` |
+| 编码员 | `build --separate-tests`、`fix` | Codex 只改业务实现，保留独立验收测试。默认 `high`，疑难任务可用 `--effort xhigh` |
+| 测试员 | `test` | 新 Codex 会话只接收契约、防坑红线、业务 diff 和 L1 命令。只写测试，发现业务缺陷交回编码员 |
+| 盲审官 | `qa` | DeepSeek `deepseek-v4-pro` 只读审查实现和测试，核对 L1 与 L2 证据 |
+| 秘书 | `scan`、`pr-draft` | DeepSeek `deepseek-flash` 起草项目摸底与交付材料，Antigravity 核实 |
+
+### 流式观察与人工干预
+
+- 默认**不主动弹窗**，所有阶段自动实时流式写入 `runs/live.log` 和 `runs/live-status.json`。想盯进度时，在自己固定的副屏/终端标签运行 `watch --task-dir "<TASK_DIR>"`（持续追踪）或 `status --task-dir "<TASK_DIR>"`（随时快照）；`--quiet` 可关闭 stderr 回显。无任务目录的 `scan` 使用项目档案目录。（可选 `--pane` 仅在明确需要新开窗口时手动加，默认不启用。）
+- 在 `progress.md` 核对会话 ID。用 `steer --role build --message "纠偏内容"` 续聊，或 `attach --role test --current-tty` 接入原生交互窗。省略角色默认最近会话。新开 `build` / `test` 可加 `--interactive`，交互退出后执行 `settle` 补跑 L1 并保存 diff。
+
+### 派单防风控与有界自愈铁律
+1. **Codex 防封 4 红线**：只调用本机官方 Codex CLI，**严禁**读取/转发 `~/.codex/auth.json`；严格个人单机、有人在回路拍板触发，绝不跑无人值守定时刷量。
+2. **半自动有界自愈**：`build`、`test`、`fix` 在各自权限内根据 L1 日志重试，默认共 **2 轮**（上限 3 轮）；超限熔断落盘 `state.json` + `runs/` 现场，交回 Antigravity 介入排障；L3 DeepSeek 判 `FAIL` 时暂停等人类拍板再决定 `dispatch.py fix` 或人工修改。
+3. **渐进式 Worktree**：日常 M 档默认在当前工作区新分支跑（零依赖重建成本）；主工作区有未提交改动、并发多需求或 L 档高危重构时必须加 `--worktree` 自动开独立目录并复制 `.env` 等未跟踪配置，完工后用 `dispatch.py worktree-clean` 清理。
+4. **报销台账诚实留痕**：每次派单自动追加 `work-vault/04-billing/usage-ledger.jsonl`（DeepSeek 查 `/user/balance` 实扣精确到分、Codex 记精确 Token、Antigravity 记配额快照与任务审计链），月底用 `dispatch.py billing --month YYYY-MM` 导出报销汇总与 Excel 无乱码 CSV。
+
+### 无 Codex 账号退路（Antigravity + DeepSeek 双模型闭环）
+当本机无 Codex 账号或暂不启用 Codex 时，**无需卡死在 `dispatch.py build`/`fix`**，直接按以下闭环推进：
+1. **Build（编码阶段）**：由 Antigravity（按档降档，如 `Helium` / `Neon Medium`）或人工编码替代 `dispatch.py build`，严格遵循 `PLAN.md` 边界实现代码。
+2. **QA（L1 留痕 + L3 盲审一步到位）**：编码完成后直接运行 `dispatch.py qa --task-dir ... --repo ... --run-l1`（或显式传 `--l1-cmd`）。脚本会先在目标工作区跑通 L1 确定性校验并落盘 `runs/<seq>-qa-l1.log`（失败则熔断不烧 DeepSeek API 费用），通过后再送入 DeepSeek 物理只读 L3 盲审。
+3. **Fix（返工闭环）**：若 L3 判 `FAIL`，由 Antigravity 读取 `runs/*-qa-deepseek.md` 完成定点修复，随后重跑 `dispatch.py qa --run-l1` 复验。
+4. **交付与台账**：`dispatch.py pr-draft`、`dispatch.py record-agy` 与 `dispatch.py billing` 全程无 Codex 依赖，照常闭环留证。
+
+---
+
+## 四、Build 阶段纪律（吸收编排引擎核心思路）
 
 1. **先读防坑再改码**：动任何已有模块前，先用 `read_file` 读 `<WORK_VAULT>/01-projects/<repo>/pitfalls.md` 的 `## 开发前防坑速查` 章节；命中触发场景则读对应 7 字段防坑卡片。
 2. **模型能力补丁按档剪枝（Harness 核心四）**：
@@ -58,7 +90,7 @@ description: 当接手新项目或老代码摸底、记录老代码踩坑、规�
 
 ---
 
-## 四、Harness 五组件映射与短板标签
+## 五、Harness 五组件映射与短板标签
 
 | 组件 | 本规范中的落地实现 | 补的模型短板 | 随模型升级是否剪枝 |
 | --- | --- | --- | --- |
@@ -70,7 +102,7 @@ description: 当接手新项目或老代码摸底、记录老代码踩坑、规�
 
 ---
 
-## 五、元规则：月度 / 季度清扫（反路径依赖）
+## 六、元规则：月度 / 季度清扫（反路径依赖）
 
 所有规则都会过时。每月或每切换一代主力模型时，抽 5 分钟对着本规则和各项目 `pitfalls.md` 问一遍：
 

@@ -6,3 +6,4 @@
 - `01-projects/`：项目架构决策、排障复盘与防坑速查表
 - `02-learning/`：公开技术学习卡片与方法论笔记
 - `03-decisions/`：重大方案对比与选型记录（富兰克林决策法）
+- `04-billing/`：AI 研发工具用量台账与月度报销导出报表（`usage-ledger.jsonl` + `reports/`）

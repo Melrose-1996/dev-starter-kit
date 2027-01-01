@@ -25,6 +25,8 @@ argument-hint: "[项目仓库路径或项目名]"
 
 ## 执行步骤（语言无关 5 步只读探测）
 
+> **省额度可选加速（大型老仓库推荐）**：若本机已配置 `DEEPSEEK_API_KEY`，可先运行 `python <KIT_ROOT>/scripts/dispatch.py scan --repo <REPO_ROOT>`，让 DeepSeek (`deepseek-chat`) 低成本扫描目录树与清单文件并产出 `<VAULT_PROJECT_DIR>/onboard-draft.md`（自动记入报销台账），再由 Antigravity 结合下方实测 Git 命令审校核实并定稿 `project-profile.md`。
+
 ### 第 1 步：基础形态与工具链探测（只读）
 - 扫描顶层目录树（2–3 层）与 README / docs / CONTRIBUTING。
 - 识别包管理与构建清单（按实际存在项检查：`package.json`、`pnpm-lock.yaml`、`pom.xml`、`build.gradle`、`pyproject.toml`、`requirements.txt`、`go.mod`、`Cargo.toml`、`CMakeLists.txt`、`Makefile`、`Dockerfile` 等）。

@@ -19,7 +19,7 @@ argument-hint: "[需求描述或任务链接/摘要]"
 1. 按 `DEV_HARNESS_VAULT_PROJECTS` / `DEV_HARNESS_VAULT_ROOT` → `~/.dev-harness/local-config.json` → 默认 `D:\workspace\work-vault\01-projects\<repo>`（macOS/Linux `~/work-vault/01-projects/<repo>`）定位 `<VAULT_PROJECT_DIR>`，读取 `<VAULT_PROJECT_DIR>/project-profile.md`（若还没摸底，提示先跑 `/repo-onboard` 或当场补轻量只读探测）。
 2. 读取 `<VAULT_PROJECT_DIR>/pitfalls.md` 的 **`## 开发前防坑速查`** 全表；若本次任务命中任意「你要改」触发场景，继续读取对应 7 字段防坑卡片，在方案中显式列出避坑动作。
 3. 若本机有 MemPalace，用 1–2 个关键词搜索该项目相关历史决策或老坑（`mempalace_search`）。
-4. 对目标改动区域做轻量只读代码定位（找到真实入口、类型定义、调用方与已有测试，禁止凭记忆猜文件结构）。
+4. 大仓可先用 `python "<KIT_ROOT>/scripts/dispatch.py" research --repo "<REPO_ROOT>" --task-dir "<TASK_DIR>" --question "定位入口与风险"` 获取只读简报 `runs/*-research-brief.md`。对目标改动区域做轻量只读代码定位（找到真实入口、类型定义、调用方与已有测试，禁止凭记忆猜文件结构）。
 
 ---
 
@@ -70,7 +70,14 @@ argument-hint: "[需求描述或任务链接/摘要]"
 
 ## 批准后的 Build 阶段接力与过程同步提醒
 
-- 按 `PLAN.md` 的任务拆分逐项落地，每完成 1 项就跑对应的局部验证命令；
+- **S 档（小修 ≤2h）**：直接在 Antigravity（切换 `Gemini Helium` 省额度）完成改码与局部验证，不启派单；
+- **M / L 档**由 Antigravity 轻指挥，拍板后依次派发编码员和独立测试员。写明各自允许修改的文件和 L1 命令，配置 `projects.<repo>.l1Commands` 或逐次传 `--l1-cmd`。主工作区有未提交改动或并发开发时必须用 `--worktree`。Codex 默认 `high`，复杂任务可加 `--effort xhigh`。
+  ```bash
+  python "<KIT_ROOT>/scripts/dispatch.py" build --task-dir "<TASK_DIR>" --repo "<REPO_ROOT>" --worktree --separate-tests
+  python "<KIT_ROOT>/scripts/dispatch.py" test --task-dir "<TASK_DIR>" --repo "<REPO_ROOT>"
+  ```
+- 测试员从空白会话读取契约、防坑项、diff 与 L1 命令，业务缺陷交回编码员。默认不弹系统窗口（实时流写入 `runs/live.log`），可在固定副屏终端手动运行 `watch --task-dir "<TASK_DIR>"` 盯进度或用 `status` 查快照；需要纠偏时运行 `steer --role build --message "纠偏内容"` 续聊。用 `attach` 或 `--interactive` 时，退出后执行 `settle`。
+- **无 Codex 账号退路**：若当前无 Codex 账号，跳过 `dispatch.py build`，直接由 Antigravity（按档降档，如 `Helium` / `Neon Medium`）或人工完成编码，随后在 `/feature-qa-pr` 中运行 `dispatch.py qa --run-l1`（或 `--l1-cmd`）一次完成确定性 L1 留痕与 DeepSeek 物理只读盲审；若盲审打回则由 Antigravity 读 `runs/*-qa-deepseek.md` 修复并重跑 `dispatch.py qa --run-l1`。`pr-draft` / `record-agy` / `billing` 全程无 Codex 依赖。
+- **熔断与接管**：若 `build` 或 `test` 达到 L1 尝试上限（默认 2 轮）触发熔断，Antigravity 直接读取任务目录 `progress.md` 与 `runs/` 最新 L1 日志和 diff 介入排障；
 - **过程好结果随时可汇报**：每当跑通一个可演示里程碑、攻克关键难点或测出明显前后对比收益时，顺手生成一段 3–5 行的阶段进度同步短稿（已完成 + 攻克难点 + 实测现象/数据 + 下一步），方便用户随时同步负责人；
-- 复杂任务同步维护同目录 `progress.md`（已完成 / 当前阻塞 / 下一步命令），避免超长对话触发上下文退化；
-- Build 全部完成且局部校验全绿后，进入 `/feature-qa-pr`。
+- 独立测试完成且 L1 确定性校验全绿后，进入 `/feature-qa-pr`。

@@ -221,6 +221,21 @@ if (Test-Path $KitRoot) {
   } elseif (Test-Path $hookScript) {
     Write-Host "inject-pitfalls.py check: SKIPPED (no real python found; WindowsApps stub excluded)"
   }
+
+  $dispatchScript = Join-Path $KitRoot "scripts\dispatch.py"
+  Write-Host ("Kit scripts\dispatch.py exists: " + (Test-Path $dispatchScript))
+  if ((Test-Path $dispatchScript) -and $pyExec) {
+    $dispCompile = $(& $pyExec -B -m py_compile $dispatchScript 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { "OK" } else { "FAIL" })
+    Write-Host ("dispatch.py compile: " + $dispCompile)
+    try {
+      $docOut = (& $pyExec -B $dispatchScript doctor 2>$null | Out-String).Trim()
+      if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($docOut)) { throw "Exit=$LASTEXITCODE or empty stdout" }
+      $docJson = $docOut | ConvertFrom-Json -ErrorAction Stop
+      Write-Host ("dispatch.py doctor: VALID | codex=" + $docJson.codex.resolved + " | deepseek_key=" + $docJson.deepseek.api_key_present + " | agy=" + $docJson.antigravity.resolved)
+    } catch {
+      Write-Host ("dispatch.py doctor: INVALID (" + $_.Exception.Message + ")")
+    }
+  }
 }
 
 Write-Host "Global rule file checks (path | bytes | backup_exists):"

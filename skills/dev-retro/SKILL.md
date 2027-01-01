@@ -58,14 +58,24 @@ argument-hint: "[复盘对象或踩坑/改动摘要]"
 
 ---
 
-## 第 3 步：5 分钟单需求复盘与价值成果入档（M / L 档交付后必跑）
+## 第 3 步：5 分钟单需求复盘、现场回收与成本留证（M / L 档交付后必跑）
+
+> **跨模型现场自动串联**：复盘前先扫一眼 `<VAULT_PROJECT_DIR>/tasks/YYYY-MM-DD-<slug>/progress.md` 与 `runs/` 目录下的 Codex 摘要/L1 报错日志和 DeepSeek QA 报告，确保 **Codex 在 Build 阶段踩过的老代码暗坑也一并走管线 A 沉淀进 `pitfalls.md`**，绝不因模型隔离而丢记忆。
 
 按本 Skill 同目录 `references/retro-checklist.md`（源模板镜像位于仓库 `templates/project-harness/retro-checklist.md`）快速收口 5 件事（每项 1–2 句，不写流水账）：
 1. **Plan 偏差**：实际改动与 `PLAN.md` 最大偏差是什么？是因为摸底遗漏还是需求变更？
-2. **老代码新知**：本次发现了哪些代码里没写明的潜规则/隐式耦合？（命中即走管线 A 写防坑卡，或更新 `project-profile.md`）
-3. **QA 有效性**：本次问题是靠 L1 确定性命令、L2 真用一遍，还是 L3 独立 Evaluator 拦下来的？有没有漏网之鱼？
+2. **老代码新知**：本次（含 Codex 隔离构建期间）发现了哪些代码里没写明的潜规则/隐式耦合？（命中即走管线 A 写防坑卡，或更新 `project-profile.md`）
+3. **QA 有效性**：本次问题是靠 L1 确定性命令、L2 真用一遍，还是 L3 异构 DeepSeek / Evaluator 拦下来的？有没有漏网之鱼？
 4. **Before → After 价值成果沉淀**：用「价值翻译公式」（原痛点基线 → 攻克的真实难点 → 实测量化数据或协作方真实反馈）沉淀 2–3 行成果摘要写入 `project-profile.md` 迭代价值记录，供周报/月报/述职直接复用（严禁虚报）。
 5. **元规则微检（Harness 核心五）**：现有规则或防坑表里，有没有哪条**已经不再阻止真实问题、只剩惯性**？有则当场标记归档或删减。
+
+### 报销台账收口（每次 M/L 交付补记 Antigravity 审计条）
+```bash
+# 补记本次需求 Antigravity 参与的审计条目与实时配额快照
+python <KIT_ROOT>/scripts/dispatch.py record-agy --repo "<repo>" --task-slug "YYYY-MM-DD-<slug>" --model "gemini-4-neon-high" --artifact "01-projects/<repo>/tasks/YYYY-MM-DD-<slug>/PLAN.md"
+# 月底一键导出报销汇总 Markdown + Windows Excel 无乱码 CSV
+python <KIT_ROOT>/scripts/dispatch.py billing --month YYYY-MM
+```
 
 ---
 

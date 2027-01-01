@@ -2,5 +2,41 @@
   "vaultRoot": "D:\\workspace\\work-vault",
   "vaultProjectsDirs": [
     "D:\\workspace\\work-vault\\01-projects"
-  ]
+  ],
+  "billingDir": "D:\\workspace\\work-vault\\04-billing",
+  "proxy": "",
+  "maxBuildRetries": 2,
+  "worktreeCopyFiles": [
+    ".env",
+    ".env.local"
+  ],
+  "codex": {
+    "binary": "codex",
+    "defaultModel": "gpt-6.3-astra",
+    "effort": "high",
+    "extraArgs": [],
+    "timeoutSec": 1200
+  },
+  "deepseek": {
+    "baseUrl": "https://api.deepseek.com",
+    "qaModel": "deepseek-v4-pro",
+    "fastModel": "deepseek-flash",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "timeoutSec": 180
+  },
+  "antigravity": {
+    "binary": "agy",
+    "timeoutSec": 45
+  },
+  "projects": {
+    "example-repo": {
+      "l1Commands": [
+        "pnpm typecheck",
+        "pnpm test"
+      ],
+      "worktreeCopyFiles": [
+        ".env"
+      ]
+    }
+  }
 }
