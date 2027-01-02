@@ -21,7 +21,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 from .adapters import AntigravityProbe, CodexAdapter, DeepSeekAdapter, ProviderResult, resolve_binary
 from .billing import append_ledger_entry, now_iso
-from .config import HarnessConfig, read_utf8_sig, write_utf8_no_bom
+from .config import HarnessConfig, clamp_qa_max_tokens, read_utf8_sig, write_utf8_no_bom
 from .context_compiler import (
     BUILD_ONLY,
     collect_repo_snapshot,
@@ -189,6 +189,59 @@ def _next_seq(state: Dict[str, Any]) -> int:
     return seq
 
 
+def detect_l1_command_syntax_error(cmd: str, l1_log: str, platform_name: str = sys.platform) -> str:
+    """Identify shell diagnostics without treating test fixture errors as missing commands."""
+    if platform_name.lower().startswith("win"):
+        # cmd.exe uses double quotes and a caret escape outside quotes.
+        quoted = escaped = False
+        for char in cmd:
+            if escaped:
+                escaped = False
+            elif char == '"':
+                quoted = not quoted
+            elif not quoted and char == "^":
+                escaped = True
+            elif not quoted and char in "<>":
+                return f"Windows 命令含未转义的重定向符 {char}，请改用独立脚本"
+
+    first_token = cmd.strip().split()[0].strip("'\"") if cmd.strip() else ""
+    for raw in l1_log.splitlines():
+        line = raw.strip()
+        if re.match(r"^(?:AssertionError|FileNotFoundError|Error|FAIL|Expected|Actual):", line, re.I):
+            continue
+        if re.match(
+            r"^(?:系统找不到指定的文件|此时不应有|命令语法不正确|The system cannot find the file specified|The syntax of the command is incorrect)",
+            line,
+            re.I,
+        ):
+            return "shell 找不到指定文件或命令语法有误"
+        if re.match(
+            r"""^(?:'[^']+'|"[^"]+"|[^\s:]+)?\s*"""
+            r"(?:is not recognized as an internal or external command|不是内部或外部命令)", line, re.I,
+        ):
+            return "shell 无法识别命令，请核对命令名及 PATH"
+        # Strip only shell prefixes. A traceback such as FileNotFoundError:
+        # [Errno 2] No such file or directory must still reach the worker.
+        diagnostic = re.sub(r"^(?:.*/)?(?:ba|z|da|k)?sh:\s*(?:(?:line )?\d+:\s*)?", "", line, flags=re.I)
+        if re.fullmatch(r"(?:\S+:\s*)?command not found(?::\s*.+)?", diagnostic, re.I):
+            return "shell 找不到命令，请核对命令名及 PATH"
+        missing = re.fullmatch(r"(.+?):\s*(?:not found|No such file or directory)", diagnostic, re.I)
+        if missing and (diagnostic != line or (first_token and missing[1].strip("'\"") == first_token)):
+            return "shell 找不到 L1 命令或脚本，请核对路径"
+        if re.fullmatch(r".*?python[\d.]*(?:\.exe)?: can't open file .+: \[Errno 2\] No such file or directory",
+                        line, re.I):
+            return "Python 找不到 L1 脚本，请核对路径"
+    return ""
+
+
+def _decode_l1_output(data: bytes) -> str:
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        # Localized cmd.exe errors may use the Windows OEM code page.
+        return data.decode("oem" if sys.platform == "win32" else "utf-8", errors="replace")
+
+
 def run_l1_checks(
     cwd: Path,
     commands: List[str],
@@ -218,8 +271,8 @@ def run_l1_checks(
                 check=False,
             )
             rc = proc.returncode
-            out = proc.stdout.decode("utf-8", errors="replace")
-            err = proc.stderr.decode("utf-8", errors="replace")
+            out = _decode_l1_output(proc.stdout)
+            err = _decode_l1_output(proc.stderr)
         except subprocess.TimeoutExpired:
             rc = 124
             out = ""
@@ -386,8 +439,7 @@ class HarnessRunner:
 
     def _call_deepseek(self, *, live_log: Optional[LiveLog] = None, **kwargs: Any) -> ProviderResult:
         chat = self.deepseek.chat_completion
-        options = _supported_kwargs(chat, live_log=live_log, stream=True)
-        return chat(**kwargs, **options)
+        return chat(**_supported_kwargs(chat, live_log=live_log, stream=True, **kwargs))
 
     def _deepseek_ready(self) -> bool:
         return bool(self.config.deepseek_api_key or
@@ -571,6 +623,16 @@ class HarnessRunner:
                 )
                 if passed or load_task_state(task_dir, state["repo"], exec_dir)["next_seq"] > state["next_seq"]:
                     break
+                if stage in ("build", "test", "fix"):
+                    # run_l1_checks stops at the first failure. Ignore all earlier successful sections.
+                    sections = re.split(r"(?m)^=== L1 \[\d+/\d+\] rc=\S+ .*? :: (.*) ===$", last_log)
+                    cmd, log = sections[-2:] if len(sections) > 1 else ("\n".join(commands or []), last_log)
+                    problem = detect_l1_command_syntax_error(cmd, log, sys.platform)
+                    if problem:
+                        failure = f"L1 命令本身存在 shell 语法或环境错误，已熔断防止无效重试（{problem}）"
+                        state["runs"][-1]["failure_reason"] = failure
+                        live.emit("L1", failure)
+                        break
             # A long-running invocation can finish after a steer/attach command.
             # Keep sequence reservations and completed runs from both processes.
             latest = load_task_state(task_dir, state["repo"], exec_dir)
@@ -797,6 +859,8 @@ class HarnessRunner:
         task_dir: Path,
         repo_dir: Path,
         model: str = "",
+        max_tokens: Optional[int] = None,
+        reasoning_effort: str = "",
         dry_run: bool = False,
         run_l1: bool = False,
         l1_cmds: Optional[List[str]] = None,
@@ -848,6 +912,8 @@ class HarnessRunner:
                 l1_text = f"[DRY-RUN] 待执行 L1 命令：{'; '.join(resolved_l1)}"
 
         chosen_model = model or self.config.deepseek_qa_model
+        token_budget = self.config.deepseek_qa_max_tokens if max_tokens is None else clamp_qa_max_tokens(max_tokens)
+        qa_effort = reasoning_effort or self.config.deepseek_qa_reasoning_effort
         ready = self._deepseek_ready()
         session = self._live(task_dir, "qa", "deepseek", chosen_model, state, open_pane, pane_backend, stream_stderr)
         with session if not dry_run and (ready or run_checks) else nullcontext() as live:
@@ -883,6 +949,7 @@ class HarnessRunner:
             quota_snap = self._probe_agy_usage()[0] if not dry_run and ready else None
             res = self._call_deepseek(
                 system_prompt=sys_prompt, user_prompt=user_prompt, model=chosen_model,
+                max_tokens=token_budget, reasoning_effort=qa_effort,
                 dry_run=dry_run, live_log=live,
             )
             if dry_run:
@@ -891,6 +958,8 @@ class HarnessRunner:
                     "ok": True,
                     "dry_run": True,
                     "verdict": "DRY_RUN",
+                    "max_tokens": token_budget,
+                    "reasoning_effort": qa_effort,
                     "status": "dry_run",
                     "report_path": "",
                     "target_path": str(runs_dir / f"{preview_seq:02d}-qa-deepseek.md"),

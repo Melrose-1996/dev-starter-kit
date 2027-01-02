@@ -20,6 +20,8 @@
   "deepseek": {
     "baseUrl": "https://api.deepseek.com",
     "qaModel": "deepseek-v4-pro",
+    "qaMaxTokens": 131072,
+    "qaReasoningEffort": "high",
     "fastModel": "deepseek-flash",
     "apiKeyEnv": "DEEPSEEK_API_KEY",
     "timeoutSec": 180

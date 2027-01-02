@@ -16,6 +16,8 @@ from typing import Any, Dict, List, Optional
 
 DEFAULT_WORKTREE_COPY_FILES = [".env", ".env.local"]
 MAX_ALLOWED_BUILD_RETRIES = 3
+DEEPSEEK_REASONING_EFFORTS = ("none", "low", "high", "max")
+DEFAULT_QA_MAX_TOKENS = 131072
 
 
 def emit_text(text: str, *, err: bool = False) -> None:
@@ -73,6 +75,8 @@ class HarnessConfig:
     max_build_retries: int = 2
     projects: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     agy_timeout_sec: int = 45
+    deepseek_qa_max_tokens: int = DEFAULT_QA_MAX_TOKENS
+    deepseek_qa_reasoning_effort: str = "high"
 
     def project_config(self, repo_name: str) -> Dict[str, Any]:
         """Case-insensitive lookup for per-repo settings (e.g. l1Commands)."""
@@ -132,6 +136,15 @@ def _clamp_retries(value: Any, default: int = 2) -> int:
     except (TypeError, ValueError):
         return default
     return max(1, min(MAX_ALLOWED_BUILD_RETRIES, parsed))
+
+
+def clamp_qa_max_tokens(value: Any) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        return DEFAULT_QA_MAX_TOKENS
+    try:
+        return max(1024, min(393216, int(value)))
+    except ValueError:
+        return DEFAULT_QA_MAX_TOKENS
 
 
 def _parse_agy_timeout(value: Any, default: int = 45) -> int:
@@ -239,6 +252,9 @@ def load_config(
 
     pricing_raw = ds_cfg.get("pricingCnyPerMillion")
     pricing = pricing_raw if isinstance(pricing_raw, dict) else {}
+    qa_effort = ds_cfg.get("qaReasoningEffort")
+    if qa_effort not in DEEPSEEK_REASONING_EFFORTS:
+        qa_effort = "high"
 
     projects_raw = raw.get("projects")
     projects = projects_raw if isinstance(projects_raw, dict) else {}
@@ -270,6 +286,8 @@ def load_config(
             or str(ds_cfg.get("baseUrl", "https://api.deepseek.com") or "https://api.deepseek.com").strip()
         ).rstrip("/"),
         deepseek_qa_model=str(ds_cfg.get("qaModel", "deepseek-v4-pro") or "deepseek-v4-pro").strip(),
+        deepseek_qa_max_tokens=clamp_qa_max_tokens(ds_cfg.get("qaMaxTokens")),
+        deepseek_qa_reasoning_effort=qa_effort,
         deepseek_fast_model=str(ds_cfg.get("fastModel", "deepseek-flash") or "deepseek-flash").strip(),
         deepseek_api_key_env=ds_key_env,
         deepseek_api_key=ds_api_key,

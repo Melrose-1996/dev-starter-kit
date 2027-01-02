@@ -27,6 +27,7 @@
 3. 按 `templates/obsidian-and-mempalace-setup.md` 安装 Obsidian、复制 `work-vault-skeleton/`、部署全新空 MemPalace 3.3.1；
 4. 配置防坑注入和派单门禁 Hook（Windows 写 JSON 必须使用**无 BOM UTF-8**，如用 Python 或 `[IO.File]::WriteAllText(..., [Text.UTF8Encoding]::new($false))`）：
    - 参照 `templates/local-config.example.json` 写入 `~/.dev-harness/local-config.json`（指向本机 `work-vault\01-projects`）；
+   - Windows 上检查 `%USERPROFILE%\.codex\config.toml`，缺失时创建，已有时先备份。按下方「Windows 派单配置」合并模型和沙箱设置，以无 BOM UTF-8 保存。
    - 备份原有 `~/.gemini/config/hooks.json`（如有），按 `templates/hooks/hooks.windows.json` 合并注册 `dev-harness-pitfalls`（SessionStart）和 `dev-harness-delegate-guard`（PreToolUse）。两条命令都要替换为本机真实的 `python.exe` 与 `dev-starter-kit` 绝对路径（避开 `WindowsApps` 假别名）。
 5. 完成后严格按 `templates/VERIFICATION_RUBRIC.md` 运行 `templates/verify-setup.ps1` 并贴出全部原始输出 + MemPalace 5 步重启闭环原始 JSON（不要自己打 PASS，也不要在当前对话自答盲测题）。
 ```
@@ -44,10 +45,29 @@
    - 将 4 个新增研发 Skill（`repo-onboard`、`feature-plan`、`feature-qa-pr`、`dev-retro`，含各自 `references/`）完整复制到 `~/.gemini/config/skills/`，并同步更新 `remember/SKILL.md`（确保已部署总数为 12）；
 3. 用**无 BOM UTF-8**（建议直接用本机真实 Python 写盘，禁止 PowerShell 5.1 `Set-Content -Encoding UTF8`）配置 Hook：
    - 核对 `~/.dev-harness/local-config.json` 的项目目录和 `codex.binary`。找不到 Codex CLI 时门禁自动放行，按无账号流程执行。
+   - 检查并备份已有的 `%USERPROFILE%\.codex\config.toml`，按下方「Windows 派单配置」补齐模型和沙箱设置，缺失时创建。保留其他配置，以无 BOM UTF-8 保存。
    - 按 `templates/hooks/hooks.windows.json` 合并更新 `~/.gemini/config/hooks.json`。保留 `dev-harness-pitfalls`（SessionStart），新增 `dev-harness-delegate-guard`（PreToolUse 防绕过门禁）。核对两条命令中的 `python.exe` 和脚本实际路径，保留其他已注册 Hook。
    - 在仓库根目录用真实 Python 运行 `python -W error -B hooks/guard-delegate.py --self-test`，确认 `ok` 为 true、4 项通过。下一步自检报告应显示 `has_delegate_guard=True`。
 4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\workspace\dev-starter-kit\templates\verify-setup.ps1"`，并直接用本机真实 `python.exe` 干跑一次 `D:\workspace\tools\mempalace-env\Scripts\python.exe -B D:\workspace\dev-starter-kit\hooks\inject-pitfalls.py --dry-run` 与 `D:\workspace\tools\mempalace-env\Scripts\python.exe -B D:\workspace\dev-starter-kit\scripts\dispatch.py doctor`，贴出全部原始输出给我终审（如需启用 DeepSeek 报销计量，按 `templates/local-config.example.json` 补齐 `billingDir` 并设置本机环境变量 `DEEPSEEK_API_KEY`）。
 ```
+
+## Windows 派单配置
+
+新电脑初始化和增量同步都要核对 `%USERPROFILE%\.codex\config.toml`。将模型字段放在第一个表头之前，已有 `[windows]` 时在原表内更新 `sandbox`，避免重复定义。
+
+```toml
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+
+[windows]
+sandbox = "mxc"
+```
+
+用无 BOM UTF-8 保存后运行 `templates/verify-setup.ps1`。若遇到 `powershell.exe blocked by policy`，先检查第 8 节的编码和沙箱结果。自检也识别 `unelevated` 和 `elevated`。
+
+- Windows 实测 `--sandbox` 与 `--approve-for-me` 互斥，派单已传 `--sandbox` 时不要再追加另一项。
+- `--l1-cmd` 优先调用独立脚本，避免 `cmd.exe` 把裸 `<`、`>` 当成重定向。命令自身报错时先修正命令再派单。
+- DeepSeek QA 默认使用 `high` 和 128K（131072 tokens）防截断。可用 `--reasoning-effort low|high|max|none` 选择一档，用 `--max-tokens` 覆盖预算。疑似推理截断且正文为空时，非 `low` 档自动降至 `low` 重试一次。
 
 ## 安全边界
 

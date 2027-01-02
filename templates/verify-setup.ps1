@@ -179,6 +179,33 @@ foreach ($cfg in $mcpCandidates) {
 }
 
 Write-Section "8. RULES, SKILLS, HOOKS & SCRIPTS DEPLOYMENT"
+$codexCfg = Join-Path $env:USERPROFILE ".codex\config.toml"
+$codexExists = Test-Path -LiteralPath $codexCfg -PathType Leaf
+$codexUtf8NoBom = $false
+$codexSandbox = "missing or unsupported"
+if ($codexExists) {
+  try {
+    $codexBytes = [IO.File]::ReadAllBytes($codexCfg)
+    $codexText = [Text.UTF8Encoding]::new($false, $true).GetString($codexBytes)
+    $codexUtf8NoBom = $codexText.Length -eq 0 -or $codexText[0] -ne [char]0xFEFF
+    $inWindows = $false
+    foreach ($line in ($codexText.TrimStart([char]0xFEFF) -split "\r?\n")) {
+      if ($line -match '^\s*\[') {
+        $inWindows = $line -cmatch '^\s*\[\s*windows\s*\]\s*(?:#.*)?$'
+      } elseif ($inWindows -and $line -cmatch '^\s*sandbox\s*=\s*(["''])(mxc|unelevated|elevated)\1\s*(?:#.*)?$') {
+        $codexSandbox = $Matches[2]
+        break
+      }
+    }
+  } catch {
+    Write-Host "WARN: Cannot read Codex config.toml as UTF-8."
+  }
+}
+Write-Host ("Codex config.toml exists=" + $codexExists + " | utf8_no_bom=" + $codexUtf8NoBom + " | [windows] sandbox=" + $codexSandbox)
+if (-not $codexUtf8NoBom -or $codexSandbox -eq "missing or unsupported") {
+  Write-Host 'WARN: Check %USERPROFILE%\.codex\config.toml (UTF-8 without BOM). Set sandbox = "mxc" under [windows] to avoid "powershell.exe blocked by policy".'
+}
+
 Write-Host ("KitRoot exists: " + (Test-Path $KitRoot))
 if (Test-Path $KitRoot) {
   $kitSkillCount = @(Get-ChildItem (Join-Path $KitRoot "skills") -Recurse -Filter "SKILL.md" -ErrorAction SilentlyContinue).Count

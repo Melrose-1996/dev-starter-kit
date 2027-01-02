@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from .config import HarnessConfig, read_utf8_sig
+from .config import DEEPSEEK_REASONING_EFFORTS, HarnessConfig, read_utf8_sig
 from .live import DeepSeekStreamRelay, LiveLog, format_codex_event
 
 
@@ -98,9 +98,13 @@ def resolve_binary(binary_name: str) -> Optional[str]:
     """Cross-platform binary lookup (handles Windows .cmd/.exe wrappers)."""
     if not binary_name:
         return None
-    direct = Path(os.path.expanduser(binary_name))
-    if direct.is_file():
-        return str(direct)
+    if "/" in binary_name or "\\" in binary_name or binary_name.startswith("~"):
+        direct = os.path.expanduser(binary_name)
+        if os.path.isfile(direct) and (os.name == "nt" or os.access(direct, os.X_OK)):
+            return direct
+        if os.name != "nt":
+            return None
+        binary_name = direct
     found = shutil.which(binary_name)
     if found:
         return found
@@ -634,6 +638,56 @@ class DeepSeekAdapter:
         ) / 1_000_000.0
         return ("CNY", total)
 
+    @staticmethod
+    def _read_completion(resp: Any, live_log: Optional[LiveLog]) -> Tuple[str, str, Dict[str, Any]]:
+        finish_reason = ""
+        usage: Dict[str, Any] = {}
+        ctype = str(resp.headers.get("Content-Type", "")).lower()
+        if "text/event-stream" in ctype:
+            relay = DeepSeekStreamRelay(live_log)
+            content_parts: List[str] = []
+            for raw_line in resp:
+                line = raw_line.decode("utf-8", errors="replace").strip()
+                if not line or not line.startswith("data:"):
+                    continue
+                data_str = line[5:].strip()
+                if data_str == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(data_str)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(chunk, dict):
+                    continue
+                if isinstance(chunk.get("usage"), dict):
+                    usage = chunk["usage"]
+                choices = chunk.get("choices")
+                if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+                    finish_reason = choices[0].get("finish_reason") or finish_reason
+                    delta = choices[0].get("delta")
+                    if isinstance(delta, dict):
+                        r_part = delta.get("reasoning_content")
+                        if isinstance(r_part, str) and r_part:
+                            relay.feed("reasoning", r_part)
+                        c_part = delta.get("content")
+                        if isinstance(c_part, str) and c_part:
+                            content_parts.append(c_part)
+                            relay.feed("content", c_part)
+            relay.flush()
+            content = "".join(content_parts).strip()
+        else:
+            resp_body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            choices = resp_body.get("choices") if isinstance(resp_body, dict) else []
+            choice = choices[0] if choices and isinstance(choices[0], dict) else {}
+            finish_reason = choice.get("finish_reason") or ""
+            message = choice.get("message") or {}
+            content = str(message.get("content") or "").strip()
+            if isinstance(resp_body, dict) and isinstance(resp_body.get("usage"), dict):
+                usage = resp_body["usage"]
+            if live_log is not None and content:
+                live_log.emit("deepseek|输出", content.splitlines()[0][:160])
+        return content, finish_reason, usage
+
     def chat_completion(
         self,
         *,
@@ -644,6 +698,9 @@ class DeepSeekAdapter:
         live_log: Optional[LiveLog] = None,
         stream: bool = True,
         dry_run: bool = False,
+        max_tokens: Optional[int] = None,
+        reasoning_effort: str = "",
+        allow_truncation_fallback: bool = True,
     ) -> ProviderResult:
         chosen_model = model or self.config.deepseek_qa_model
         if dry_run:
@@ -677,6 +734,10 @@ class DeepSeekAdapter:
             ],
             "stream": use_stream,
         }
+        if type(max_tokens) is int and max_tokens > 0:
+            payload["max_tokens"] = max_tokens
+        if reasoning_effort in DEEPSEEK_REASONING_EFFORTS:
+            payload["reasoning_effort"] = reasoning_effort
         if use_stream:
             payload["stream_options"] = {"include_usage": True}
         # deepseek-reasoner / v4-pro may ignore or reject temperature; set only for non-reasoning models
@@ -689,113 +750,65 @@ class DeepSeekAdapter:
         headers = self._headers()
         if use_stream:
             headers["Accept"] = "text/event-stream, application/json"
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
         opener = self._build_opener(url)
         if live_log is not None:
-            live_log.emit("deepseek|启动", f"流式请求 model={chosen_model}（实时输出推理与结果）...")
+            live_log.emit("deepseek|启动", f"请求 model={chosen_model} stream={use_stream}")
         started = time.monotonic()
-        content = ""
-        usage: Dict[str, Any] = {}
-        try:
-            with opener.open(req, timeout=self.config.deepseek_timeout_sec) as resp:
-                ctype = str(resp.headers.get("Content-Type", "")).lower()
-                if "text/event-stream" in ctype:
-                    relay = DeepSeekStreamRelay(live_log)
-                    content_parts: List[str] = []
-                    for raw_line in resp:
-                        line = raw_line.decode("utf-8", errors="replace").strip()
-                        if not line or not line.startswith("data:"):
-                            continue
-                        data_str = line[5:].strip()
-                        if data_str == "[DONE]":
-                            break
-                        try:
-                            chunk = json.loads(data_str)
-                        except json.JSONDecodeError:
-                            continue
-                        if not isinstance(chunk, dict):
-                            continue
-                        if isinstance(chunk.get("usage"), dict):
-                            usage = chunk["usage"]
-                        choices = chunk.get("choices")
-                        if isinstance(choices, list) and choices and isinstance(choices[0], dict):
-                            delta = choices[0].get("delta")
-                            if isinstance(delta, dict):
-                                r_part = delta.get("reasoning_content")
-                                if isinstance(r_part, str) and r_part:
-                                    relay.feed("reasoning", r_part)
-                                c_part = delta.get("content")
-                                if isinstance(c_part, str) and c_part:
-                                    content_parts.append(c_part)
-                                    relay.feed("content", c_part)
-                    relay.flush()
-                    content = "".join(content_parts).strip()
-                else:
-                    resp_body = json.loads(resp.read().decode("utf-8", errors="replace"))
-                    choices = resp_body.get("choices") if isinstance(resp_body, dict) else []
-                    msg_obj = choices[0].get("message", {}) if choices and isinstance(choices[0], dict) else {}
-                    content = str(msg_obj.get("content", "") or "").strip()
-                    if isinstance(resp_body, dict) and isinstance(resp_body.get("usage"), dict):
-                        usage = resp_body["usage"]
-                    if live_log is not None and content:
-                        live_log.emit("deepseek|输出", content.splitlines()[0][:160])
-        except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="replace")[:500]
-            if live_log is not None:
-                live_log.emit("deepseek|错误", f"HTTP {exc.code}: {err_body[:160]}")
-            return ProviderResult(
-                ok=False,
-                provider="deepseek",
-                model=chosen_model,
-                billing_mode="api_payg",
-                output_text="",
-                duration_ms=int((time.monotonic() - started) * 1000),
-                exit_code=exc.code,
-                error=f"DeepSeek API HTTP {exc.code}: {err_body}",
+        tokens = TokenMetrics()
+        content = error = ""
+        exit_code = 0
+        # One balance window covers both attempts, even if the retry fails.
+        for attempt in range(2):
+            req = urllib.request.Request(
+                url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers=headers, method="POST",
             )
-        except Exception as exc:
-            if live_log is not None:
-                live_log.emit("deepseek|错误", f"网络请求失败：{exc}")
-            return ProviderResult(
-                ok=False,
-                provider="deepseek",
-                model=chosen_model,
-                billing_mode="api_payg",
-                output_text="",
-                duration_ms=int((time.monotonic() - started) * 1000),
-                exit_code=1,
-                error=f"DeepSeek API 网络请求失败：{exc}",
-            )
+            try:
+                with opener.open(req, timeout=self.config.deepseek_timeout_sec) as resp:
+                    content, finish_reason, usage = self._read_completion(resp, live_log)
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", errors="replace")[:500]
+                exit_code = exc.code
+                error = f"DeepSeek API HTTP {exc.code}: {err_body}"
+                break
+            except Exception as exc:
+                exit_code = 1
+                error = f"DeepSeek API 网络请求失败：{exc}"
+                break
+
+            inp = int(usage.get("prompt_tokens") or 0)
+            hit = int(usage.get("prompt_cache_hit_tokens") or 0)
+            details = usage.get("completion_tokens_details")
+            reasoning = int(details.get("reasoning_tokens") or 0) if isinstance(details, dict) else 0
+            tokens.input_total += inp
+            tokens.input_cache_hit += hit
+            tokens.input_cache_miss += int(usage.get("prompt_cache_miss_tokens", max(0, inp - hit)) or 0)
+            tokens.output += int(usage.get("completion_tokens") or 0)
+            tokens.reasoning_output += reasoning
+            if content:
+                break
+
+            empty = f"DeepSeek 返回空正文（finish_reason={finish_reason or 'unknown'}，reasoning={reasoning}）"
+            if (attempt == 0 and allow_truncation_fallback and reasoning_effort != "low"
+                    and (finish_reason == "length" or reasoning > 0)):
+                payload["reasoning_effort"] = "low"
+                payload.setdefault("max_tokens", self.config.deepseek_qa_max_tokens)
+                if live_log is not None:
+                    live_log.emit("deepseek|重试", f"{empty}，疑似推理截断，自动降至 low 重试 1 次")
+                continue
+            exit_code = 1
+            error = f"{empty}，请调大 max_tokens 或使用 --reasoning-effort low"
+            break
 
         duration_ms = int((time.monotonic() - started) * 1000)
         bal_after = self.query_balance()
-
-        inp_total = int(usage.get("prompt_tokens", 0) or 0)
-        cache_hit = int(usage.get("prompt_cache_hit_tokens", 0) or 0)
-        cache_miss = int(
-            usage.get("prompt_cache_miss_tokens", max(0, inp_total - cache_hit)) or 0
-        )
-        out_total = int(usage.get("completion_tokens", 0) or 0)
-        details = usage.get("completion_tokens_details")
-        reasoning_out = (
-            int(details.get("reasoning_tokens", 0) or 0) if isinstance(details, dict) else 0
-        )
-        tokens = TokenMetrics(
-            input_total=inp_total,
-            input_cache_hit=cache_hit,
-            input_cache_miss=cache_miss,
-            output=out_total,
-            reasoning_output=reasoning_out,
-        )
         if live_log is not None:
+            if error:
+                live_log.emit("deepseek|错误", error[:200])
             live_log.emit(
                 "deepseek|用量",
-                f"完成 in={inp_total:,} (cache={cache_hit:,}) out={out_total:,} reasoning={reasoning_out:,} ({duration_ms/1000:.1f}s)",
+                f"完成 in={tokens.input_total:,} (cache={tokens.input_cache_hit:,}) out={tokens.output:,} "
+                f"reasoning={tokens.reasoning_output:,} ({duration_ms/1000:.1f}s)",
             )
 
         # Reconcile actual cost: prefer real balance delta, fall back honestly
@@ -833,11 +846,13 @@ class DeepSeekAdapter:
                 )
 
         return ProviderResult(
-            ok=True,
+            ok=bool(content) and not error,
             provider="deepseek",
             model=chosen_model,
             billing_mode="api_payg",
             output_text=content,
+            exit_code=exit_code,
+            error=error,
             tokens=tokens,
             cost=cost,
             duration_ms=duration_ms,

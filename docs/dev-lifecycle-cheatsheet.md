@@ -36,6 +36,19 @@ related:
 
 ## 三、常用过渡口令（直接复制）
 
+### Windows 新电脑与增量同步口令
+
+```text
+检查 %USERPROFILE%\.codex\config.toml。新电脑缺文件时创建，增量同步时先备份再合并，保留其他设置。
+在第一个表头前设置 model = "gpt-6.3-astra" 和 model_reasoning_effort = "high"（各占一行）。
+在 [windows] 下设置 sandbox = "mxc"，已有同名表或键直接更新。用无 BOM UTF-8 保存。
+运行 templates/verify-setup.ps1，核对第 8 节的 utf8_no_bom=True 和 [windows] sandbox=mxc。
+```
+
+- Windows 实测 `--sandbox` 与 `--approve-for-me` 互斥。出现 `powershell.exe blocked by policy` 时先核对沙箱配置。
+- `--l1-cmd` 优先调用独立脚本，避免裸 `<`、`>` 触发 `cmd.exe` 重定向。若命令错误触发熔断，修正命令后再运行。
+- DeepSeek QA 默认 `high`、128K（131072 tokens）防截断。可用 `--reasoning-effort low|high|max|none` 选择一档，用 `--max-tokens` 调整预算。疑似推理截断且正文为空时，非 `low` 档自动降至 `low` 重试一次。
+
 ### M/L 档五角色派单
 
 Antigravity 轻指挥，负责 PLAN、人工拍板、L2 真跑、终审和复盘。以下示例从工具仓根目录执行，替换引号内路径。先配置项目 L1 命令，或每次校验传 `--l1-cmd`。

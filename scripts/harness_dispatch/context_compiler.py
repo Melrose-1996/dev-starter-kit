@@ -210,18 +210,25 @@ def compile_build_prompt(
     separate_tests: bool = False,
 ) -> str:
     """Compile clean, isolated Build prompt for Codex Worker."""
-    l1_block = (
-        "\n".join(f"- `{cmd}`" for cmd in l1_commands)
-        if l1_commands
-        else "- （未配置固定 L1 命令，请按项目现有脚本运行对应的类型检查、单测与构建验证）"
-    )
+    if l1_commands:
+        l1_block = "\n".join(f"- `{cmd}`" for cmd in l1_commands)
+    elif separate_tests:
+        l1_block = "- 未配置固定 L1 命令，只运行 1 次最小语法或构建检查。"
+    else:
+        l1_block = "- （未配置固定 L1 命令，请按项目现有脚本运行对应的类型检查、单测与构建验证）"
+    boundary = ""
+    if separate_tests:
+        boundary = (
+            f"{BUILD_ONLY}\n编码员只实现 PLAN.md 要求的业务代码，仅运行 1 次最小语法/构建检查或指定的 L1 命令即刻交卷。"
+            "严禁自建临时大规模模拟脚本、反例变异套件或无头浏览器压测。全面测试与反例验证全权交由下一阶段独立测试员 Codex 完成。"
+        )
     extra_block = f"\n## 补充约束\n{extra_instructions.strip()}\n" if extra_instructions.strip() else ""
     return f"""# 隔离 Build 任务书（由总控 Harness 编译，零历史会话噪声）
 
 - **项目仓库**：`{repo_name}`
 - **任务标识**：`{task_slug}`
 - **执行角色**：Build 实现工人（只负责按契约落地代码与局部校验）
-{BUILD_ONLY if separate_tests else ""}
+{boundary}
 
 ## 一、工程硬红线（违反即判失败）
 {hard_rules.strip()}
@@ -316,7 +323,8 @@ def compile_qa_prompts(
 3. 检查集合自闭合（MECE）：新增状态/字段/配置是否都有完整写入、读取与清理闭环。
 4. 检查环境耦合与跨平台风险：是否硬编码本机路径、端口、单 OS 语法或漏处理编码/空值。
 5. 同时评审业务代码和独立测试，检查反例覆盖、弱化断言、静默吞错、越权、金额/判空/并发隐患、遗留调试代码与历史防坑项。
-6. 输出必须以严格机器可解析的顶栏开头（第一行必须是以下三者之一）：
+6. 禁止在思考过程中逐帧/逐行重复展开大段数学推导或抄录大段源码；直奔高危缺陷、契约核验与可证伪证据，确保留足输出空间给出完整中文评审报告。
+7. 输出必须以严格机器可解析的顶栏开头（第一行必须是以下三者之一）：
    - `VERDICT: PASS`
    - `VERDICT: FAIL`
    - `VERDICT: NEEDS_REVIEW`

@@ -12,7 +12,7 @@ from typing import List, Optional
 from . import __version__
 from .adapters import AntigravityProbe, CodexAdapter, DeepSeekAdapter, resolve_binary
 from .billing import export_monthly_report
-from .config import HarnessConfig, emit_text, load_config
+from .config import DEEPSEEK_REASONING_EFFORTS, HarnessConfig, emit_text, load_config
 from .live import watch_task_stream
 from .pane import VALID_BACKENDS
 from .runner import HarnessRunner, get_task_status, load_task_state, save_task_state
@@ -124,6 +124,9 @@ def build_parser() -> argparse.ArgumentParser:
     settle = task_command("settle", "Run L1 and capture the diff after an interactive session")
 
     qa = task_command("qa", "Run physically read-only DeepSeek L3 blind QA review")
+    qa.add_argument("--reasoning-effort", choices=DEEPSEEK_REASONING_EFFORTS, default="",
+                    help="Override DeepSeek QA reasoning effort (default: high)")
+    qa.add_argument("--max-tokens", type=int, help="Override QA token budget (default: 131072, clamped 1024..393216)")
     qa.add_argument("--run-l1", action="store_true", help="Run deterministic L1 checks before DeepSeek QA")
     qa.add_argument("--l1-log", type=Path, dest="l1_log_path", help="Path to an existing external L1 log")
     qa.add_argument("--l2-log", type=Path, dest="l2_log_path", help="L2 evidence (default: task l2-evidence.md)")
